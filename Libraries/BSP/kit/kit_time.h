@@ -65,6 +65,10 @@ HAL_StatusTypeDef RTC_GetTime(TM_RTC_t* datetime);
 TM_RTC_Result_t RTC_ParseDate(TM_RTC_t* datetime, char* command);
 TM_RTC_Result_t RTC_ParseTime(TM_RTC_t* datetime, char* command);
 
+TM_RTC_Result_t TM_RTC_TimeToString(TM_RTC_t* datetime, char* pcText);
+TM_RTC_Result_t TM_RTC_DateToString(TM_RTC_t* datetime, char* pcText);
+
+
 void Error_RTC(void);
 
 

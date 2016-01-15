@@ -17,17 +17,48 @@
 #include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
+#include "ff.h"
 
-typedef enum
-{
+typedef enum{
 	FILESYSTEM_OK     = 0x00,
 	FILESYSTEM_ERROR  = 0x01
-} Filesystem_TypeDef;
+} FS_TypeDef;
 
-Filesystem_TypeDef filesystemInit();
+
 
 #ifdef __cplusplus
 }
 #endif
+
+#define NUMBER_OF_RETRY 			(64)
+#define ADDRESS_LENGTH				(8)
+
+
+
+#define FILE_NAME_LIST_ERR			"ErrList.txt"
+
+#define FILE_ERR_HANDLE_ALLOW		(1)
+
+
+FRESULT FS_Init();
+FRESULT FS_CreateFile( FIL *pFileObj, char * pcFileName);
+FRESULT FS_OpenFile( FIL *pFileObj, char * pcFileName);
+FRESULT FS_WriteToFile( FIL *pFileObj, char * pcText);
+FRESULT FS_AppendTextToFile(FIL* fp, const char* pcText);
+FRESULT FS_SaveFile( FIL *pFileObj);
+
+FRESULT FS_ReadFile(FIL *pFileObj, char* pcBuff, unsigned int uiBytesToRead,  unsigned int * puiRealBytesCnt);
+FRESULT FS_ReadNextLine(FIL *pFileObj, char* pcBuff, unsigned int uiBytesToRead);
+FRESULT FS_CloseFile( FIL *pFileObj);
+FRESULT FS_RenameFile( char * pcOldName, char * pcNewName);
+FRESULT FS_RemoveFile( char * pcName);
+
+unsigned char FS_EoF( FIL *pFileObj);
+FRESULT FS_SeekToStart( FIL *pFileObj);
+
+void Error_Handler(void);
+
+
+
 
 #endif /* __FILESYSTEM_H */

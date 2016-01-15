@@ -343,6 +343,29 @@ TM_RTC_Result_t RTC_ParseTime(TM_RTC_t* datetime, char* command){
 	return TM_RTC_Result_Ok;
 }
 
+
+TM_RTC_Result_t TM_RTC_DateToString(TM_RTC_t* datetime, char* pcText){
+
+	if((datetime == NULL) || (pcText == NULL)){
+		return 1;
+	}
+
+	sprintf(pcText, "%02d/%02d/%02d", datetime->date, datetime->month, datetime->year);
+	return 0;
+}
+
+TM_RTC_Result_t TM_RTC_TimeToString(TM_RTC_t* datetime, char* pcText){
+
+	if((datetime == NULL) || (pcText == NULL)){
+		return 1;
+	}
+
+	sprintf(pcText, "%02d:%02d:%02d", datetime->hours, datetime->minutes, datetime->seconds );
+	return 0;
+}
+
+
+
 /**
   * @brief  This function is executed in case of error occurrence.
   * @param  None
