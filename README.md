@@ -1,0 +1,3 @@
+V tomto souboru by se měl popsat repozitář, co je zač atd...
+
+TODO: dodělat :)
