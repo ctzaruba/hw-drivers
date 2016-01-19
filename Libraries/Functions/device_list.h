@@ -39,7 +39,7 @@
 
 unsigned char DevList_Init(void);
 unsigned char DevList_IsDeviceInList(char * pcDevAddr);
-unsigned char DevList_AddDevive(char * pcDevAddr);
+unsigned char DevList_AddDevice(char * pcDevAddr);
 unsigned char DevList_RemoveDevice(char * pcDevAddrDeleted);
 unsigned char AreStringsEqual(char * pcOne, char * pcTwo, unsigned int iLength);
 inline unsigned char IsLineCommnet(char * pcLine);

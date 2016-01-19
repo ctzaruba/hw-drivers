@@ -10,13 +10,13 @@
 #include "filesystem.h"
 #include "logger.h"
 #include "ff.h"
-#include "kit_leds.h"
+//#include "kit_leds.h"
 #include "msg.h"
 #include "ff_gen_drv.h"
 #include "sd_diskio.h"
 #include "interface_usb_list.h"
 #include "main.h"
-#include "kit_time.h"
+//#include "kit_time.h"
 
 
 FIL FileLogger, FileLoggerTemp;
@@ -74,6 +74,7 @@ FRESULT Logger_ShorterLog(unsigned long ulSize){
 
 
 FRESULT Logger_AddText(unsigned char ucLvl, char * pcText){
+	/*
 	char pcTimeStamp[60], pcTime[15];
 	TM_RTC_t sTime;
 
@@ -103,6 +104,7 @@ FRESULT Logger_AddText(unsigned char ucLvl, char * pcText){
 		return 2; // Pridani se nepovedlo kvuli FS.
 	}
 	return 0; // Pridani je ok.
+	*/
 }
 
 

@@ -10,7 +10,7 @@
 #include "filesystem.h"
 #include "device_list.h"
 #include "ff.h"
-#include "kit_leds.h"
+//#include "kit_leds.h"
 #include "msg.h"
 #include "ff_gen_drv.h"
 #include "sd_diskio.h"
@@ -19,8 +19,6 @@
 
 
 FIL FileDevList, FileDevListTemp;
-
-
 
 // Inicializace Device listu.
 // Kontrola, jestli dany soubor existuje  jestli ma spravnou hlavicku.
@@ -84,7 +82,7 @@ unsigned char DevList_IsDeviceInList(char * pcDevAddr){
 // Return 0 - zarizeni uspesne pridano.
 // Return 1 - zarizeni s danou adresou tam uz je.
 // Return 2 - problem s FS.
-unsigned char DevList_AddDevive(char * pcDevAddr){
+unsigned char DevList_AddDevice(char * pcDevAddr){
 	char pcDevAddrLoc[12];	// 8 znaku + cr lf
 	char ucRes = 0;
 
