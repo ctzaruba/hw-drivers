@@ -31,20 +31,19 @@ HAL_StatusTypeDef FLASH_WriteSingleWord(uint8_t address, uint32_t word){
 	// nahradí požadovaný záznam
 	page[address] = word;              
 
-			EraseInitStruct.TypeErase = TYPEERASE_PAGEERASE;
-			EraseInitStruct.PageAddress = ADDR_FLASH_DEFAULT_PAGE;
-			EraseInitStruct.NbPages = 1;
+	EraseInitStruct.TypeErase = TYPEERASE_PAGEERASE;
+	EraseInitStruct.PageAddress = ADDR_FLASH_DEFAULT_PAGE;
+	EraseInitStruct.NbPages = 1;
 
-			if (HAL_FLASHEx_Erase(&EraseInitStruct, &PageError) != HAL_OK) {
-				return HAL_ERROR;
-			}
-                              
-		for(i=0; i<(FLASH_PAGE_SIZE/4); i++){
-			if (HAL_FLASH_Program(TYPEPROGRAM_WORD, (ADDR_FLASH_DEFAULT_PAGE+4*i), page[i]) != HAL_OK) {
-				return HAL_ERROR;
-			}
+	if (HAL_FLASHEx_Erase(&EraseInitStruct, &PageError) != HAL_OK) {
+		return HAL_ERROR;
+	}
+
+	for(i=0; i<(FLASH_PAGE_SIZE/4); i++){
+		if (HAL_FLASH_Program(TYPEPROGRAM_WORD, (ADDR_FLASH_DEFAULT_PAGE+4*i), page[i]) != HAL_OK) {
+			return HAL_ERROR;
 		}
-
+	}
 
 	// ověří, že se stránka dobře zapsala
 	for(i=0; i<(FLASH_PAGE_SIZE/4); i++){
