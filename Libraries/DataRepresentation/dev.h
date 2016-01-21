@@ -34,7 +34,9 @@ typedef enum
 {
 	DEV_LIST_OK      = 0x00,
 	DEV_LIST_EMPTY   = 0x01,
-	DEV_LIST_FULL    = 0x02
+	DEV_LIST_FULL    = 0x02,
+	DEV_LIST_ERROR   = 0x03,
+	DEV_LIST_EXIST   = 0x04
 } DevList_StatusTypeDef;
 
 typedef enum
@@ -45,25 +47,10 @@ typedef enum
 } Device_StatusTypeDef;
 
 void devListInit(void);      
-DevList_StatusTypeDef devListAdd(uint32_t address);
+//DevList_StatusTypeDef devListAdd(uint32_t address);
 
-DevList_StatusTypeDef devListGetConfig(uint32_t address, uint32_t *config);
-DevList_StatusTypeDef devListSetConfig(uint32_t address, uint32_t config);
-
-DevList_StatusTypeDef devListGetState(uint32_t address, uint32_t *state);
-DevList_StatusTypeDef devListSetState(uint32_t address, uint32_t state);
-
-DevList_StatusTypeDef devListGetType(uint32_t address, uint32_t *type);
-DevList_StatusTypeDef devListSetType(uint32_t address, uint32_t type);
-
-DevList_StatusTypeDef devListGetStatus(uint32_t address, Device_StatusTypeDef *status);
-DevList_StatusTypeDef devListSetStatus(uint32_t address, Device_StatusTypeDef status);
-
-DevList_StatusTypeDef devListGetTimeoutCnt(uint32_t address, uint32_t *timeoutCnt);
-DevList_StatusTypeDef devListIncrementTimeoutCnt(uint32_t address);
-DevList_StatusTypeDef devListSetTimeoutCnt(uint32_t address, uint32_t timeoutCnt);
-
-DevList_StatusTypeDef devListGetDev(uint8_t cnt, uint32_t *address);
+DevList_StatusTypeDef devListAddDev(struct node_dev_struct	device);
+DevList_StatusTypeDef devListGetDev(struct node_dev_struct	*device, uint32_t cnt);
 
 uint8_t devListLength();
 
