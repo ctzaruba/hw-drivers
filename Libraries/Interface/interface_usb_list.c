@@ -188,7 +188,7 @@ static int8_t CDC_Receive_FS (uint8_t* Buf, uint32_t *Len)
 
 	// z USB přišla zpráva, tak se uloží do bufferu ke zpracování
 	//msgListAdd(usbIncommingList, 0, (char*)Buf, len, PRIORITY_NORMAL);
-	msgListAdd(ITF_IN_USB0, (char*)Buf, len);
+	msgListAdd(ITF_USB0, DIR_IN, (char*)Buf, len);
 
 	// znovu přepnu USB do režimu čtení packetu
 	USBD_CDC_ReceivePacket(hUsbDevice_0);
@@ -213,7 +213,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 
 	// pokud v bufferu nějaká zpráva, tak se každou milisekundu vytáhne a pošle přes USB
 //	if(msgListGet(usbOutcommingList, &itfNum, msg, &len)!=MSG_LIST_EMPTY){
-	if(msgListGetFromItf(ITF_OUT_USB0, msg, &len)!=MSG_LIST_EMPTY){
+	if(msgListGetFromItf(ITF_USB0, DIR_OUT, msg, &len)!=MSG_LIST_EMPTY){
 		USBD_CDC_SetTxBuffer(hUsbDevice_0, (uint8_t*)msg, len);
 		USBD_CDC_TransmitPacket(hUsbDevice_0);
 	}
