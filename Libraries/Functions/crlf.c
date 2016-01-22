@@ -10,7 +10,7 @@
   ******************************************************************************/
 #include "crlf.h"
 
-void crlf(char *buf, uint8_t *len, CRLF_TypeDef flag){
+void crlf(char *buf, uint32_t *len, CRLF_TypeDef flag){
 
 	if(flag == CRLF_ADD){
 		// druhý znak od konce je CR nebo LF - poslední dva znaky se natvrdo nahradí za CRLF

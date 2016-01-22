@@ -24,7 +24,7 @@ typedef enum
 	CRLF_REMOVE  = 0x01
 } CRLF_TypeDef;
 
-void crlf(char *buf, uint8_t *len, CRLF_TypeDef flag);
+void crlf(char *buf, uint32_t *len, CRLF_TypeDef flag);
 
 #ifdef __cplusplus
 }
