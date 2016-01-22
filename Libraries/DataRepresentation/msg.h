@@ -69,9 +69,32 @@ typedef enum
 	DELETE_LAST			= 0x01
 } MsgList_SpecifierTypeDef;
 
-MsgList_StatusTypeDef msgListAdd(list_t list, uint8_t itfNum, char *msg, uint8_t len, MsgList_PriorityTypeDef priority);
-MsgList_StatusTypeDef msgListGet(list_t list, uint8_t *itfNum, char *msg, uint8_t *len);
-MsgList_StatusTypeDef msgListDelete(list_t list, MsgList_SpecifierTypeDef specifier);
+// inicializace
+MsgList_StatusTypeDef msgListInit();
+
+// přidá nový prvek do msglistu
+MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, char *msg, uint32_t len);
+
+// přečte první prvek v msglistu (NESMAŽE HO)
+MsgList_StatusTypeDef msgListRead(uint8_t *itfNum, char *msg, uint32_t *len);
+
+// vyjme první prvek z msglistu (SMAŽE HO)
+MsgList_StatusTypeDef msgListGet(uint8_t *itfNum, char *msg, uint32_t *len);
+
+// prohledá msglist a přečte první prvek na konkrétním itfnum (NESMAŽE HO)
+MsgList_StatusTypeDef msgListReadFromItf(uint8_t itfNum, char *msg, uint32_t *len);
+
+// prohledá msglist a vyjme první prvek z konkrétního itfnum (SMAŽE HO)
+MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, char *msg, uint32_t *len);
+
+// délka celého listu
+uint32_t msgListLength();
+
+// délka listu konkrétního interface
+uint32_t msgListLengthItf(uint8_t itfNum);
+
+// zatím netřeba
+//MsgList_StatusTypeDef msgListDelete(MsgList_SpecifierTypeDef specifier);
 
 #ifdef __cplusplus
 }

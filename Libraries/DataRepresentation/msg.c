@@ -11,29 +11,21 @@
 #include "msg.h"
 //#include "lite_leds.h"
 
+LIST(msgList);
 
-MsgList_StatusTypeDef msgListAdd(list_t list, uint8_t itfNum, char* msg, uint8_t len, MsgList_PriorityTypeDef priority){
+uint32_t list_size = 0;
 
+MsgList_StatusTypeDef msgListInit(){
+
+	// TODO: přidat parametr, kterým by se dala nastavit maximální velikost listu
+	list_init(msgList);
+
+	return MSG_LIST_OK;
+}
+
+MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, char* msg, uint32_t len){
 	char 						*msgBufferPtr;
 	struct node_msg_struct		*tmpMsgPtr;
-	//uint8_t 					msgLen = 0;
-	//uint8_t 					i = 0;
-	uint8_t				 		list_full;
-
-	// pokud velikost spojového seznamu přeteče, tak se jeden prvek oddělá (první nebo poslední v závislosti na prioritě)
-	// funkce pokračuje dál a místo oddělaného prvku přidá nový
-	if(list_length(list)>=MSG_LIST_MAX_LENGTH){
-
-		if(priority==PRIORITY_HIGH){
-			// pokud je vysoká priorita, nový prvek se přidá na začátek, tudíž se musí smazat poslední prvek
-			msgListDelete(list, DELETE_LAST);
-		} else if (priority == PRIORITY_NORMAL){
-			// pokud je normální priorita, nový prvek se přidá na konec, tudíž se musí smazat první prvek
-			msgListDelete(list, DELETE_FIRST);
-		}
-
-		list_full = 1;
-	}
 
 	// alokuje v paměti místo pro uzel
 	tmpMsgPtr= (struct node_msg_struct *)malloc(sizeof(struct node_msg_struct));
@@ -50,50 +42,38 @@ MsgList_StatusTypeDef msgListAdd(list_t list, uint8_t itfNum, char* msg, uint8_t
 	// zpráva se zkopíruje do nově alokovaného místa
 	strcpy(msgBufferPtr, msg);
 
+	// terminační znak, pokud se předchozí příkaz přepíše na strncpy
 	// todo: nešlo by to přepsat nějak pěkně?
-	*(__IO uint32_t *)(msgBufferPtr+len) = 0x00; // termination character
+	*(__IO uint32_t *)(msgBufferPtr+len) = 0x00;
 
-	tmpMsgPtr->msg 	= msgBufferPtr;
+	tmpMsgPtr->msg 		= msgBufferPtr;
 	tmpMsgPtr->itfNum	= itfNum;
 	tmpMsgPtr->len		= len;
 
-	if(priority == PRIORITY_HIGH){
-		// přidá na začátek
-		list_push(list, tmpMsgPtr);
-	} else {
-		// přidá na konec
-		list_add(list, tmpMsgPtr);
-	}
+	// přidá na konec
+	list_add(msgList, tmpMsgPtr);
 
-	if(list_full){
-		return MSG_LIST_FULL;
-	} else {
-		return MSG_LIST_OK;
-	}
+	return MSG_LIST_OK;
 
 }
 
 // vyndá ze začátku
-MsgList_StatusTypeDef msgListGet(list_t list, uint8_t *itfNum, char *msg, uint8_t *len){
+MsgList_StatusTypeDef msgListGet(uint8_t *itfNum, char *msg, uint32_t *len){
 
 	struct node_msg_struct		*tmpMsg = 0;
-	//uint8_t 					msgLen	= 0;
-	//uint8_t						i=0;
 
-	if(list_length(list)==0){
+	if(list_length(msgList)==0){
 		return MSG_LIST_EMPTY;
 	}
 
 	// vyndá první prvek z listu
-	tmpMsg = list_pop(list);
+	tmpMsg = list_pop(msgList);
 
 	*itfNum	= tmpMsg->itfNum;
 	*len	= tmpMsg->len;
 
-	// vytáhne data ven z funkce a přidá za ně terminační nulu (případně CRLF)
+	// vytáhne data ven z funkce a přidá za ně terminační znak (podle manuálu k strncpy)
 	strncpy(msg, tmpMsg->msg, tmpMsg->len);
-
-	// pro jistotu nakonec strčí terminační znak
 	msg[tmpMsg->len] = 0x00;
 
 	// dealokuje z paměti místo pro uzel i pro samotnou zprávu
@@ -103,22 +83,120 @@ MsgList_StatusTypeDef msgListGet(list_t list, uint8_t *itfNum, char *msg, uint8_
 	return MSG_LIST_OK;
 }
 
-MsgList_StatusTypeDef msgListDelete(list_t list, MsgList_SpecifierTypeDef specifier){
+// vyndá ze začátku
+MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, char *msg, uint32_t *len){
 
 	struct node_msg_struct		*tmpMsg = 0;
-	//uint8_t 					msgLen	= 0;
-	//uint8_t						i=0;
+	uint32_t counter = 0;
 
-	if(list_length(list)==0){
+	// pokud je celý list prázdný, zrovna vrátí chybu
+	if(list_length(msgList)==0){
+		return MSG_LIST_EMPTY;
+	}
+
+	// proleze celý list a do tmpMsg nahraje první zprávu co najde a pochází ze stejného itfNum
+	for(tmpMsg = list_head(msgList);
+		tmpMsg!=NULL;
+		tmpMsg = list_item_next(tmpMsg)){
+
+		if(tmpMsg->itfNum == itfNum){
+			counter++;
+			break;
+		}
+	}
+
+	// pokud v listu není prvek pro konkrétní interface, vrátí chybu
+	if(counter==0) return MSG_LIST_EMPTY;
+
+	// vyndá první prvek z listu
+	//tmpMsg = list_pop(msgList);
+
+	// smaže z listu
+	list_remove(msgList, tmpMsg);
+
+	//*itfNum	= tmpMsg->itfNum;
+	*len	= tmpMsg->len;
+
+	// vytáhne data ven z funkce a přidá za ně terminační znak (podle manuálu k strncpy)
+	strncpy(msg, tmpMsg->msg, tmpMsg->len);
+	msg[tmpMsg->len] = 0x00;
+
+	// dealokuje z paměti místo pro uzel i pro samotnou zprávu
+	free(tmpMsg->msg);
+	free(tmpMsg);
+
+	return MSG_LIST_OK;
+}
+
+// přečte ze začátku (nesmaže)
+MsgList_StatusTypeDef msgListRead(uint8_t *itfNum, char *msg, uint32_t *len){
+
+	struct node_msg_struct		*tmpMsg = 0;
+
+	// pokud je list prázdný, vrátí chybu
+	if(list_length(msgList)==0){
+		return MSG_LIST_EMPTY;
+	}
+
+	// vyndá první prvek z listu
+	//tmpMsg = list_pop(msgList);
+
+	// přečte první prvek z listu
+	tmpMsg = list_head(msgList);
+
+	*itfNum	= tmpMsg->itfNum;
+	*len	= tmpMsg->len;
+
+	// vytáhne data ven z funkce a přidá za ně terminační znak (podle manuálu k strncpy)
+	strncpy(msg, tmpMsg->msg, tmpMsg->len);
+	msg[tmpMsg->len] = 0x00;
+
+	// dealokuje z paměti místo pro uzel i pro samotnou zprávu
+	//free(tmpMsg->msg);
+	//free(tmpMsg);
+
+	return MSG_LIST_OK;
+}
+
+// délka celého listu
+uint32_t msgListLength(){
+	return list_length(msgList);
+}
+
+// délka listu konkrétního interface
+uint32_t msgListLengthItf(uint8_t itfNum){
+
+	struct node_msg_struct		*tmpMsg;
+	uint32_t counter = 0;
+
+	// proleze celý list a inkrementuje počítadlo s každou zprávou pro konkrétní interface
+	for(tmpMsg = list_head(msgList);
+		tmpMsg!=NULL;
+		tmpMsg = list_item_next(tmpMsg)){
+
+		if(tmpMsg->itfNum == itfNum){
+			counter++;
+		}
+	}
+
+	return counter;
+}
+
+/*
+MsgList_StatusTypeDef msgListDelete(MsgList_SpecifierTypeDef specifier){
+
+	struct node_msg_struct		*tmpMsg = 0;
+
+	if(list_length(msgList)==0){
 		return MSG_LIST_EMPTY;
 	}
 
 	if(specifier==DELETE_FIRST){
 		// zahodí první zprávu (při přidávání se pak přidá prvek nakonec)
-		tmpMsg = list_pop(list);
+		tmpMsg = list_pop(msgList);
 	} else if(specifier==DELETE_LAST) {
 		// zahodí poslední zprávu (při přidávání se pak přidá prvek na začátek)
-		tmpMsg = list_chop(list);
+		tmpMsg = list_chop(msgList);
 	}
 
 	// dealokuje z paměti místo pro uzel i pro samotnou zprávu
@@ -127,3 +205,4 @@ MsgList_StatusTypeDef msgListDelete(list_t list, MsgList_SpecifierTypeDef specif
 
 	return MSG_LIST_OK;
 }
+*/
