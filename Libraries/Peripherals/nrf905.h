@@ -68,6 +68,9 @@ void NRF905_SetRx(void);
 void NRF905_TxPacket(uint8_t *TxBuffer);
 void NRF905_RxPacket(uint8_t *RxBuffer);
 
+void NRF905_DRCallback();
+void NRF905_MessageReceived(char *msg, uint32_t len);
+
 void NRF905_Error_Handler(void);
 
 #ifdef __cplusplus
