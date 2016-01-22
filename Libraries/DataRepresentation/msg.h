@@ -23,6 +23,7 @@
 struct node_msg_struct {
    struct node_msg_struct *next; // další prvek spojového seznamu; musí to tak být z definice list.h
    uint8_t itfNum; // číslo rozhraní, odkud přišel/odejde požadavek (např. sériovka0, 1, atd.)
+   uint8_t direction; // směr rozhraní (IN, OUT)..
    uint8_t len;
    char *msg; // ukazatel na pole znaků; samotná zpráva
 };
@@ -50,48 +51,60 @@ typedef enum
 } MsgList_NameTypeDef;
 */
 
+/*
 typedef enum
 {
 	ADD_CRLF		= 0x00,
 	REMOVE_CRLF		= 0x01,
 	KEEP_CRLF		= 0x02
 } MsgList_EndingTypeDef;
+*/
 
+/*
 typedef enum
 {
 	PRIORITY_NORMAL		= 0x00, // zprávy se budou přidávat na KONEC seznamu
 	PRIORITY_HIGH		= 0x01	// zprávy se budou přidávat na ZAČÁTEK seznamu
 } MsgList_PriorityTypeDef;
+*/
 
+/*
 typedef enum
 {
 	DELETE_FIRST		= 0x00,
 	DELETE_LAST			= 0x01
 } MsgList_SpecifierTypeDef;
+*/
+
+typedef enum
+{
+	DIR_IN	= 0x00,
+	DIR_OUT	= 0x01
+} MsgList_DirectionTypeDef;
 
 // inicializace
 MsgList_StatusTypeDef msgListInit();
 
 // přidá nový prvek do msglistu
-MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, char *msg, uint32_t len);
+MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, MsgList_DirectionTypeDef dir, char *msg, uint32_t len);
 
 // přečte první prvek v msglistu (NESMAŽE HO)
-MsgList_StatusTypeDef msgListRead(uint8_t *itfNum, char *msg, uint32_t *len);
+MsgList_StatusTypeDef msgListRead(uint8_t *itfNum, MsgList_DirectionTypeDef dir, char *msg, uint32_t *len);
 
 // vyjme první prvek z msglistu (SMAŽE HO)
-MsgList_StatusTypeDef msgListGet(uint8_t *itfNum, char *msg, uint32_t *len);
+MsgList_StatusTypeDef msgListGet(uint8_t *itfNum, MsgList_DirectionTypeDef dir, char *msg, uint32_t *len);
 
 // prohledá msglist a přečte první prvek na konkrétním itfnum (NESMAŽE HO)
-MsgList_StatusTypeDef msgListReadFromItf(uint8_t itfNum, char *msg, uint32_t *len);
+MsgList_StatusTypeDef msgListReadFromItf(uint8_t itfNum, uint8_t MsgList_DirectionTypeDef, char *msg, uint32_t *len);
 
 // prohledá msglist a vyjme první prvek z konkrétního itfnum (SMAŽE HO)
-MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, char *msg, uint32_t *len);
+MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, uint8_t MsgList_DirectionTypeDef, char *msg, uint32_t *len);
 
 // délka celého listu
-uint32_t msgListLength();
+uint32_t msgListLength(uint8_t dir);
 
 // délka listu konkrétního interface
-uint32_t msgListLengthItf(uint8_t itfNum);
+uint32_t msgListLengthItf(uint8_t itfNum, uint8_t dir);
 
 // zatím netřeba
 //MsgList_StatusTypeDef msgListDelete(MsgList_SpecifierTypeDef specifier);

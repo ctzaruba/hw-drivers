@@ -11,19 +11,21 @@
 #include "msg.h"
 //#include "lite_leds.h"
 
-LIST(msgList);
+LIST(msgListIn);
+LIST(msgListOut);
 
 uint32_t list_size = 0;
 
 MsgList_StatusTypeDef msgListInit(){
 
 	// TODO: přidat parametr, kterým by se dala nastavit maximální velikost listu
-	list_init(msgList);
+	list_init(msgListIn);
+	list_init(msgListOut);
 
 	return MSG_LIST_OK;
 }
 
-MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, char* msg, uint32_t len){
+MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, MsgList_DirectionTypeDef dir, char* msg, uint32_t len){
 	char 						*msgBufferPtr;
 	struct node_msg_struct		*tmpMsgPtr;
 
@@ -51,23 +53,38 @@ MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, char* msg, uint32_t len){
 	tmpMsgPtr->len		= len;
 
 	// přidá na konec
-	list_add(msgList, tmpMsgPtr);
+	if(dir==DIR_IN){
+		list_add(msgListIn, tmpMsgPtr);
+	} else if (dir==DIR_OUT){
+		list_add(msgListOut, tmpMsgPtr);
+	}
 
 	return MSG_LIST_OK;
 
 }
 
 // vyndá ze začátku
-MsgList_StatusTypeDef msgListGet(uint8_t *itfNum, char *msg, uint32_t *len){
+MsgList_StatusTypeDef msgListGet(uint8_t *itfNum, MsgList_DirectionTypeDef dir, char *msg, uint32_t *len){
 
 	struct node_msg_struct		*tmpMsg = 0;
 
-	if(list_length(msgList)==0){
+	// pokud je list prázdný, vrátí chybu
+	if((list_length(msgListIn)==0)&&(dir==DIR_IN)){
+		return MSG_LIST_EMPTY;
+	}
+
+	if((list_length(msgListOut)==0)&&(dir==DIR_OUT)){
 		return MSG_LIST_EMPTY;
 	}
 
 	// vyndá první prvek z listu
-	tmpMsg = list_pop(msgList);
+	if(dir==DIR_IN){
+		tmpMsg = list_pop(msgListIn);
+	} else if (dir==DIR_OUT){
+		tmpMsg = list_pop(msgListOut);
+	} else {
+		return MSG_LIST_ERROR;
+	}
 
 	*itfNum	= tmpMsg->itfNum;
 	*len	= tmpMsg->len;
@@ -84,18 +101,39 @@ MsgList_StatusTypeDef msgListGet(uint8_t *itfNum, char *msg, uint32_t *len){
 }
 
 // vyndá ze začátku
-MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, char *msg, uint32_t *len){
+MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, MsgList_DirectionTypeDef dir, char *msg, uint32_t *len){
 
 	struct node_msg_struct		*tmpMsg = 0;
 	uint32_t counter = 0;
 
-	// pokud je celý list prázdný, zrovna vrátí chybu
-	if(list_length(msgList)==0){
+	// pokud je list prázdný, vrátí chybu
+	if((list_length(msgListIn)==0)&&(dir==DIR_IN)){
 		return MSG_LIST_EMPTY;
 	}
 
+	if((list_length(msgListOut)==0)&&(dir==DIR_OUT)){
+		return MSG_LIST_EMPTY;
+	}
+
+	// todo: tu by mohla být chyba
+	if(dir==DIR_IN){
+		tmpMsg = list_head(msgListIn);
+	} else if(dir==DIR_OUT){
+		tmpMsg = list_head(msgListOut);
+	}
+
 	// proleze celý list a do tmpMsg nahraje první zprávu co najde a pochází ze stejného itfNum
-	for(tmpMsg = list_head(msgList);
+	while(tmpMsg!=NULL){
+		if(tmpMsg->itfNum == itfNum){
+			counter++;
+			break;
+		}
+		tmpMsg = list_item_next(tmpMsg);
+	}
+
+	/*
+	// proleze celý list a do tmpMsg nahraje první zprávu co najde a pochází ze stejného itfNum
+	for(tmpMsg;
 		tmpMsg!=NULL;
 		tmpMsg = list_item_next(tmpMsg)){
 
@@ -104,6 +142,7 @@ MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, char *msg, uint32_t *len
 			break;
 		}
 	}
+	*/
 
 	// pokud v listu není prvek pro konkrétní interface, vrátí chybu
 	if(counter==0) return MSG_LIST_EMPTY;
@@ -112,7 +151,11 @@ MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, char *msg, uint32_t *len
 	//tmpMsg = list_pop(msgList);
 
 	// smaže z listu
-	list_remove(msgList, tmpMsg);
+	if(dir == DIR_IN){
+		list_remove(msgListIn, tmpMsg);
+	} else if (dir==DIR_OUT){
+		list_remove(msgListOut, tmpMsg);
+	}
 
 	//*itfNum	= tmpMsg->itfNum;
 	*len	= tmpMsg->len;
@@ -129,12 +172,16 @@ MsgList_StatusTypeDef msgListGetFromItf(uint8_t itfNum, char *msg, uint32_t *len
 }
 
 // přečte ze začátku (nesmaže)
-MsgList_StatusTypeDef msgListRead(uint8_t *itfNum, char *msg, uint32_t *len){
+MsgList_StatusTypeDef msgListRead(uint8_t *itfNum, MsgList_DirectionTypeDef dir, char *msg, uint32_t *len){
 
 	struct node_msg_struct		*tmpMsg = 0;
 
 	// pokud je list prázdný, vrátí chybu
-	if(list_length(msgList)==0){
+	if((list_length(msgListIn)==0)&&(dir==DIR_IN)){
+		return MSG_LIST_EMPTY;
+	}
+
+	if((list_length(msgListOut)==0)&&(dir==DIR_OUT)){
 		return MSG_LIST_EMPTY;
 	}
 
@@ -142,7 +189,11 @@ MsgList_StatusTypeDef msgListRead(uint8_t *itfNum, char *msg, uint32_t *len){
 	//tmpMsg = list_pop(msgList);
 
 	// přečte první prvek z listu
-	tmpMsg = list_head(msgList);
+	if(dir==DIR_IN){
+		tmpMsg = list_head(msgListIn);
+	} else if (dir==DIR_OUT){
+		tmpMsg = list_head(msgListOut);
+	}
 
 	*itfNum	= tmpMsg->itfNum;
 	*len	= tmpMsg->len;
@@ -159,25 +210,51 @@ MsgList_StatusTypeDef msgListRead(uint8_t *itfNum, char *msg, uint32_t *len){
 }
 
 // délka celého listu
-uint32_t msgListLength(){
-	return list_length(msgList);
+uint32_t msgListLength(MsgList_DirectionTypeDef dir){
+
+	if(dir==DIR_IN){
+		return list_length(msgListIn);
+	} else if (dir==DIR_OUT){
+		return list_length(msgListOut);
+	} else {
+		return MSG_LIST_ERROR;
+	}
+
+	return 0;
 }
 
 // délka listu konkrétního interface
-uint32_t msgListLengthItf(uint8_t itfNum){
+uint32_t msgListLengthItf(uint8_t itfNum, MsgList_DirectionTypeDef dir){
 
-	struct node_msg_struct		*tmpMsg;
+	struct node_msg_struct	*tmpMsg = 0;
 	uint32_t counter = 0;
 
+	// todo: tu by mohla být chyba
+	if(dir==DIR_IN){
+		tmpMsg = list_head(msgListIn);
+	} else if(dir==DIR_OUT){
+		tmpMsg = list_head(msgListOut);
+	} else {
+		return MSG_LIST_ERROR;
+	}
+
+	// proleze celý list a inkrementuje počítadlo s každou zprávou pro konkrétní interface
+	while(tmpMsg!=NULL){
+		if(tmpMsg->itfNum == itfNum) counter++;
+		tmpMsg = list_item_next(tmpMsg);
+	}
+
+	/*
 	// proleze celý list a inkrementuje počítadlo s každou zprávou pro konkrétní interface
 	for(tmpMsg = list_head(msgList);
 		tmpMsg!=NULL;
 		tmpMsg = list_item_next(tmpMsg)){
 
-		if(tmpMsg->itfNum == itfNum){
+		if((tmpMsg->itfNum == itfNum)(tmpMsg->direction == dir)){
 			counter++;
 		}
 	}
+	*/
 
 	return counter;
 }
