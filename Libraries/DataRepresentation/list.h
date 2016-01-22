@@ -86,15 +86,16 @@
  *
  * \param name The name of the list.
  */
-/*
+
 #define LIST(name) \
          static *LIST_CONCAT(name,_list) = NULL; \
          static list_t name = (list_t)&LIST_CONCAT(name,_list)
-*/
 
+/*
 #define LIST(name) \
          *LIST_CONCAT(name,_list) = NULL; \
          list_t name = (list_t)&LIST_CONCAT(name,_list)
+*/
 
 /**
  * Declare a linked list inside a structure declaraction.
