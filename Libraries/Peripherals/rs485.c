@@ -65,7 +65,7 @@ void RS485_HandleMessageError(UART_HandleTypeDef *huart){
 
 }
 
-RS485_StatusTypeDef RS485_SendMessage(UART_HandleTypeDef *huart, char *msg, uint8_t len){
+RS485_StatusTypeDef RS485_SendMessage(UART_HandleTypeDef *huart, char *msg, uint32_t len){
 
 	Serial_StatusTypeDef serialState = 0;
 	uint8_t busIndex = 0;
@@ -94,7 +94,7 @@ RS485_StatusTypeDef RS485_SendMessage(UART_HandleTypeDef *huart, char *msg, uint
 	return RS485_ERROR;
 }
 
-RS485_StatusTypeDef RS485_GetMessage(UART_HandleTypeDef *huart, char* msg, uint8_t len){
+RS485_StatusTypeDef RS485_GetMessage(UART_HandleTypeDef *huart, char* msg, uint32_t len){
 
 
 	return RS485_OK;
@@ -137,7 +137,7 @@ void RS485_SetErrorCounter(UART_HandleTypeDef *huart, uint32_t cnt){
   * @param  None
   * @retval None
   */
-__weak void RS485_MessageReceived(UART_HandleTypeDef *huart, char *msg, uint8_t len){
+__weak void RS485_MessageReceived(UART_HandleTypeDef *huart, char *msg, uint32_t len){
 
 }
 

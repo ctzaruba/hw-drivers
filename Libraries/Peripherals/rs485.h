@@ -43,8 +43,8 @@ void RS485_HandleMessageError(UART_HandleTypeDef *huart);
 // těmahle funkcema:
 // - odešlu zprávu (po odeslání se zavolá Serial_MessageSent)
 // - přečtu příchozí (příchozí zprávu mi signalizuje Serial_MessageReceived)
-RS485_StatusTypeDef RS485_SendMessage(UART_HandleTypeDef *huart, char *msg, uint8_t len);
-RS485_StatusTypeDef RS485_GetMessage(UART_HandleTypeDef *huart, char* msg, uint8_t len);
+RS485_StatusTypeDef RS485_SendMessage(UART_HandleTypeDef *huart, char *msg, uint32_t len);
+RS485_StatusTypeDef RS485_GetMessage(UART_HandleTypeDef *huart, char* msg, uint32_t len);
 
 // zapnu/vypnu bufferování znaků sériovky (USARTy ale furt běží a vyvolávají interrupty)
 void RS485_Start(UART_HandleTypeDef *huart);
@@ -60,7 +60,7 @@ void RS485_SetErrorCounter(UART_HandleTypeDef *huart, uint32_t cnt);
 
 // volají se v interruptech viz výše
 // uživatel si je může "přebít" ve svém kódu
-void RS485_MessageReceived(UART_HandleTypeDef *huart, char *msg, uint8_t len);
+void RS485_MessageReceived(UART_HandleTypeDef *huart, char *msg, uint32_t len);
 void RS485_MessageSent(UART_HandleTypeDef *huart);
 void RS485_MessageError(UART_HandleTypeDef *huart);
 
