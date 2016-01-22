@@ -436,8 +436,8 @@ static void SD_MspInit(void)
 HAL_SD_ErrorTypedef SD_DMAConfigRx(SD_HandleTypeDef *hsd)
 {
 
-  static DMA_HandleTypeDef hdma_rx;
-  HAL_StatusTypeDef status = HAL_ERROR;
+  //static DMA_HandleTypeDef hdma_rx;
+  //HAL_StatusTypeDef status = HAL_ERROR;
   
   /*
   hdma_rx.Init.Direction           = DMA_PERIPH_TO_MEMORY;
@@ -461,7 +461,8 @@ HAL_SD_ErrorTypedef SD_DMAConfigRx(SD_HandleTypeDef *hsd)
   HAL_NVIC_EnableIRQ(DMA2_Channel4_IRQn);
   */
   
-  return (status != HAL_OK? SD_ERROR : SD_OK);
+  //return (status != HAL_OK? SD_ERROR : SD_OK);
+  return SD_ERROR;
 }
 
 /**
@@ -473,8 +474,8 @@ HAL_SD_ErrorTypedef SD_DMAConfigRx(SD_HandleTypeDef *hsd)
   */
 HAL_SD_ErrorTypedef SD_DMAConfigTx(SD_HandleTypeDef *hsd)
 {
-  static DMA_HandleTypeDef hdma_tx;
-  HAL_StatusTypeDef status;
+  //static DMA_HandleTypeDef hdma_tx;
+  //HAL_StatusTypeDef status;
   
   /*
   hdma_tx.Init.Direction           = DMA_MEMORY_TO_PERIPH;
@@ -498,5 +499,6 @@ HAL_SD_ErrorTypedef SD_DMAConfigTx(SD_HandleTypeDef *hsd)
   HAL_NVIC_EnableIRQ(DMA2_Channel4_IRQn);
   */
 
-  return (status != HAL_OK? SD_ERROR : SD_OK);
+  //return (status != HAL_OK? SD_ERROR : SD_OK);
+  return SD_ERROR;
 }
