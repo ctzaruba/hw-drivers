@@ -19,17 +19,6 @@
 #include "list.h"
 //#include "kit_general.h"
 
-struct node_dev_struct {
-   struct node_dev_struct *next;
-   uint8_t	connection;     // druh připojení (1 drát, 2 bezdrát)
-   uint32_t address; 		// adresa zařízení
-   uint32_t config;			// hardwarová konfigurace zařízení, popř. model, hw verze atd..
-   uint32_t state;			// jeho vnitřní stav (zapnuto, vypnuto, analogová hodnota)
-   uint32_t type;			// typ zařízení (vypínač, světlo...)
-   uint8_t	status;			// poznámka YODY (funguje normálně, timeout, zařízení se zabilo...)
-   uint32_t timeoutCnt;		// při každé detekci timeoutu se counter inkrementuje
-};
-
 typedef enum
 {
 	DEV_LIST_OK      = 0x00,
@@ -41,10 +30,23 @@ typedef enum
 
 typedef enum
 {
-	DEVICE_OK      		= 0x00,
-	DEVICE_TIMEOUT		= 0x01,
-	DEVICE_DEAD		    = 0x02
+	STATUS_AVAILABLE	= 0x01, // zařízení je přítomno na sběrnici
+	STATUS_KNOWN		= 0x02,	// zařízení mám uloženo v paměti (např. na kartě) a znám ho
+	STATUS_WORKING		= 0x04, // pokud je zařízení přítomno na sběrnici a zároveň ho mám uložené, prohlásím ho za funkční
+	STATUS_TIMEOUT		= 0x08, // zařízení neodpovědělo při posledním dotazu
+	STATUS_DEAD			= 0x10	// zařízení jsem prohlásil za mrtvé/odpojené a dál se s ním nebudu bavit
 } Device_StatusTypeDef;
+
+struct node_dev_struct {
+   struct node_dev_struct *next;
+   uint8_t	interface;     	// druh připojení (1 drát, 2 bezdrát)
+   uint32_t address; 		// adresa zařízení
+   uint32_t configuration;	// hardwarová konfigurace zařízení, popř. model, hw verze atd..
+   uint32_t intState;		// jeho vnitřní stav (zapnuto, vypnuto, analogová hodnota)
+   uint32_t type;			// typ zařízení (vypínač, světlo...)
+   uint8_t	status;			// status zařízení (viz StatusTypeDef)
+   uint32_t timeoutCnt;		// při každé detekci timeoutu se counter inkrementuje
+};
 
 void devListInit(void);      
 //DevList_StatusTypeDef devListAdd(uint32_t address);
