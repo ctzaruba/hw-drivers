@@ -11,15 +11,29 @@
  extern "C" {
 #endif
 
+#include "stm32xxxx_hal.h"
+
+ /*
+#include <stdio.h>
+#include <inttypes.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <rs485.h>
+#include <msg.h>
+#include <parse_packet.h>
+#include "list.h"
+*/
+
 typedef enum
 {
-	RESPONSE_OK       	  	= 0x00,
-	RESPONSE_ERROR       	= 0x01,
-	RESPONSE_TIMEOUT	    = 0x02,
-	BUS_TIMEOUT				= 0x03
-} QueryTypeDef;
+	BUS_RESPONSE_OK       	  	= 0x00,
+	BUS_RESPONSE_ERROR       	= 0x01,
+	BUS_RESPONSE_TIMEOUT	    = 0x02,
+	BUS_RESPONSE_BUSY			= 0x03
+} BusQueryTypeDef;
 
-QueryTypeDef BusQuery(UART_HandleTypeDef *huart, char *query, uint32_t address, uint32_t requestID, char *response, uint32_t req_timeout);
+BusQueryTypeDef BusQuery(UART_HandleTypeDef *huart, char *query, uint32_t address, uint32_t requestID, char *response, uint32_t req_timeout);
 
 #ifdef __cplusplus
 }
