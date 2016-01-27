@@ -21,7 +21,7 @@ typedef enum
 	WIRELESS_RESPONSE_BUSY	    = 0x03
 } WirelessQueryTypeDef;
 
-WirelessQueryTypeDef WirelessQuery(SPI_HandleTypeDef *hspi, char *query, uint32_t queryLen, char *response, uint32_t responseLen, uint32_t req_timeout);
+WirelessQueryTypeDef WirelessQuery(SPI_HandleTypeDef *hspi, char *query, uint32_t queryLen, char *response, uint32_t* responseLen, uint32_t req_timeout);
 
 #ifdef __cplusplus
 }
