@@ -33,7 +33,7 @@ typedef enum
 	BUS_RESPONSE_BUSY			= 0x03
 } BusQueryTypeDef;
 
-BusQueryTypeDef BusQuery(UART_HandleTypeDef *huart, char *query, uint32_t address, uint32_t requestID, char *response, uint32_t req_timeout);
+BusQueryTypeDef BusQuery(UART_HandleTypeDef *huart, char *query, uint32_t queryLen, char *response, uint32_t responseLen, uint32_t req_timeout);
 
 #ifdef __cplusplus
 }
