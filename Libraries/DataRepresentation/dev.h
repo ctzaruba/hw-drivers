@@ -51,8 +51,9 @@ struct node_dev_struct {
 void devListInit(void);      
 //DevList_StatusTypeDef devListAdd(uint32_t address);
 
-DevList_StatusTypeDef devListAddDev(struct node_dev_struct	device);
-DevList_StatusTypeDef devListGetDev(struct node_dev_struct	*device, uint32_t cnt);
+DevList_StatusTypeDef devListAddDev(struct node_dev_struct device);
+DevList_StatusTypeDef devListChangeDev(struct node_dev_struct device);
+DevList_StatusTypeDef devListGetDev(struct node_dev_struct *device, uint32_t cnt);
 
 uint8_t devListLength();
 
