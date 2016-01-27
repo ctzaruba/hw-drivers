@@ -10,14 +10,17 @@
 #include "quadbus_leds.h"
 
 GPIO_TypeDef* LED_PORT[LEDn] = {GREEN1_GPIO_PORT,
-                                 GREEN2_GPIO_PORT,
                                  RED1_GPIO_PORT,
-                                 RED2_GPIO_PORT};
+								 BUS2_GPIO_PORT,
+								 BUS3_GPIO_PORT,
+                                 BUS4_GPIO_PORT};
 
 const uint16_t LED_PIN[LEDn] = {GREEN1_PIN,
-                                 GREEN2_PIN,
                                  RED1_PIN,
-                                 RED2_PIN};   
+                                 BUS1_PIN,
+								 BUS2_PIN,
+								 BUS3_PIN,
+                                 BUS4_PIN};
 
 /**
   * @brief  Configures LED GPIO.
