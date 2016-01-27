@@ -26,7 +26,7 @@ typedef enum
 	PACKET_INVALID_MSG	  = 0x03
 } ProtocolTypeDef;
 
-ProtocolTypeDef ParsePacket(char* msg, uint32_t *address, uint32_t *requestID, char *buf);
+ProtocolTypeDef ParsePacket(char *msg, uint32_t msgLen, uint32_t *address, uint32_t *requestID, char *command, uint32_t* commandLen);
 
 #ifdef __cplusplus
 }
