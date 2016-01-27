@@ -27,6 +27,13 @@
 #define ADDR_FLASH_DEFAULT_PAGE 		((uint32_t)0x08003C00) // default 3C00
 #endif
 
+#if defined(STM32F070xB)
+ // page 48
+ //http://www.st.com/web/en/resource/technical/document/reference_manual/DM00091010.pdf
+
+#define ADDR_FLASH_DEFAULT_PAGE 		((uint32_t)0x0801F800) // default 3C00
+#endif
+
  HAL_StatusTypeDef  FLASH_WriteSingleWord(uint8_t address, uint32_t word);
 HAL_StatusTypeDef  FLASH_ReadSingleWord(uint8_t address, uint32_t *word);
 void FLASH_Error_Handler(void);
