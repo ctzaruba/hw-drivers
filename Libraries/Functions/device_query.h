@@ -30,10 +30,10 @@ typedef enum
 	RESPONSE_TIMEOUT   = 0x02, // nepřišla odpověď
 } QueryTypeDef;
 
-QueryTypeDef DeviceQuery(uint8_t itf, char *query, uint32_t address, uint32_t requestID, char *response, uint32_t req_timeout);
+QueryTypeDef DeviceQuery(uint8_t itf, char *query, uint32_t address, uint32_t requestID, char *response, uint32_t* responseLen);
 
 // tahle funkce se přebije lokálně v každé aplikaci
-InterfaceQuery(uint8_t itf, char *query, uint32_t queryLen, char *response, uint32_t responseLen);
+uint8_t InterfaceQuery(uint8_t itf, char *query, uint32_t queryLen, char *response, uint32_t* responseLen);
 
 #ifdef __cplusplus
 }
