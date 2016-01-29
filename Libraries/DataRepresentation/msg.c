@@ -10,6 +10,7 @@
 
 #include "msg.h"
 //#include "lite_leds.h"
+//#include <unistd.h> // kvuli sbrk
 
 LIST(msgListIn);
 LIST(msgListOut);
@@ -31,12 +32,14 @@ MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, MsgList_DirectionTypeDef dir, c
 
 	// alokuje v paměti místo pro uzel
 	tmpMsgPtr= (struct node_msg_struct *)malloc(sizeof(struct node_msg_struct));
+	//tmpMsgPtr= (struct node_msg_struct *)sbrk(sizeof(struct node_msg_struct));
 	// alokace uzlu se nepodařila
 	if (tmpMsgPtr==NULL) 		return MSG_LIST_ERROR;
 
 	// alokuje v paměti místo pro samotnou zprávu (+ terminační znak)
 	// zprávu je nutné při vyprázdňování z paměti zase dealokovat!!!
 	msgBufferPtr = malloc(len+1); // +1 pro terminační znak
+	//msgBufferPtr = sbrk(len+1); // +1 pro terminační znak
 
 	// alokace samotné zprávy se nepodařila
 	if (msgBufferPtr==NULL) return MSG_LIST_ERROR;
@@ -46,7 +49,9 @@ MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, MsgList_DirectionTypeDef dir, c
 
 	// terminační znak, pokud se předchozí příkaz přepíše na strncpy
 	// todo: nešlo by to přepsat nějak pěkně?
-	*(__IO uint32_t *)(msgBufferPtr+len) = 0x00;
+	//
+	//*(__IO uint32_t *)(msgBufferPtr+len) = 0x00;
+	msgBufferPtr[len] = 0;
 
 	tmpMsgPtr->msg 		= msgBufferPtr;
 	tmpMsgPtr->itfNum	= itfNum;
