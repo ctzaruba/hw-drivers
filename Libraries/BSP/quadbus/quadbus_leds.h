@@ -19,12 +19,12 @@
    
 typedef enum 
 {
-  GREEN1 = 0,
-  RED1 = 1,
-  BUS1 = 2,
-  BUS2 = 3,
-  BUS3 = 4,
-  BUS4 = 5
+	GREEN1 = 0,
+	RED1 = 1,
+	BUS1 = 2,
+	BUS2 = 3,
+	BUS3 = 4,
+	BUS4 = 5
 }Led_TypeDef;
 
 // LEDKY
@@ -63,26 +63,28 @@ typedef enum
 
 // LED
     
-#define LEDx_GPIO_CLK_ENABLE(__INDEX__)   do{if((__INDEX__) == 0) GREEN1_GPIO_CLK_ENABLE(); else \
-                                           if((__INDEX__) == 1) RED1_GPIO_CLK_ENABLE(); else \
-                                           if((__INDEX__) == 2) BUS1_GPIO_CLK_ENABLE(); else \
-                                           if((__INDEX__) == 3) BUS2_GPIO_CLK_ENABLE(); else \
-                                           if((__INDEX__) == 4) BUS3_GPIO_CLK_ENABLE(); else \
-                                           if((__INDEX__) == 5) BUS4_GPIO_CLK_ENABLE();\
-										  } while(0);
+#define LEDx_GPIO_CLK_ENABLE(__INDEX__) do{ \
+	if((__INDEX__) == 0) GREEN1_GPIO_CLK_ENABLE(); else \
+    if((__INDEX__) == 1) RED1_GPIO_CLK_ENABLE(); else \
+    if((__INDEX__) == 2) BUS1_GPIO_CLK_ENABLE(); else \
+    if((__INDEX__) == 3) BUS2_GPIO_CLK_ENABLE(); else \
+    if((__INDEX__) == 4) BUS3_GPIO_CLK_ENABLE(); else \
+    if((__INDEX__) == 5) BUS4_GPIO_CLK_ENABLE();\
+} while(0);
 
-#define LEDx_GPIO_CLK_DISABLE(__INDEX__)  do{if((__INDEX__) == 0) GREEN1_GPIO_CLK_DISABLE(); else \
-                                           if((__INDEX__) == 1) RED1_GPIO_CLK_DISABLE(); else \
-                                           if((__INDEX__) == 2) BUS1_GPIO_CLK_DISABLE(); else \
-                                           if((__INDEX__) == 3) BUS2_GPIO_CLK_DISABLE(); else \
-                                           if((__INDEX__) == 4) BUS3_GPIO_CLK_DISABLE(); else \
-                                           if((__INDEX__) == 5) RED4_GPIO_CLK_DISABLE();\
-										  } while(0);           
+#define LEDx_GPIO_CLK_DISABLE(__INDEX__) do{ \
+	if((__INDEX__) == 0) GREEN1_GPIO_CLK_DISABLE(); else \
+    if((__INDEX__) == 1) RED1_GPIO_CLK_DISABLE(); else \
+    if((__INDEX__) == 2) BUS1_GPIO_CLK_DISABLE(); else \
+    if((__INDEX__) == 3) BUS2_GPIO_CLK_DISABLE(); else \
+    if((__INDEX__) == 4) BUS3_GPIO_CLK_DISABLE(); else \
+    if((__INDEX__) == 5) RED4_GPIO_CLK_DISABLE();\
+} while(0);
 
-void             BSP_LED_Init(Led_TypeDef Led);
-void             BSP_LED_On(Led_TypeDef Led);
-void             BSP_LED_Off(Led_TypeDef Led);
-void             BSP_LED_Toggle(Led_TypeDef Led);
+void BSP_LED_Init(Led_TypeDef Led);
+void BSP_LED_On(Led_TypeDef Led);
+void BSP_LED_Off(Led_TypeDef Led);
+void BSP_LED_Toggle(Led_TypeDef Led);
 
 #ifdef __cplusplus
 }
