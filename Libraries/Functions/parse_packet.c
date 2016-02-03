@@ -11,7 +11,14 @@
 //#include "msg.h" // TODO: oddělat potom
 #include "parse_packet.h"
 
-ProtocolTypeDef ParsePacket(char *msg, uint32_t msgLen, uint32_t *address, uint32_t *requestID, char *command, uint32_t* commandLen){
+ProtocolTypeDef ParsePacket(
+		char *msg,
+		uint32_t msgLen,
+		uint32_t *address,
+		uint32_t *requestID,
+		char *command,
+		uint32_t* commandLen
+){
 	char buffer[100];
 
 	//uint8_t msgLen=0;
