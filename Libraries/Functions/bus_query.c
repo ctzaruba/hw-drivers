@@ -32,7 +32,7 @@ BusQueryTypeDef BusQuery(UART_HandleTypeDef *huart, char *query, uint32_t queryL
 
 	if(serialIndex==0){
 
-	    while (msgListGetFromItf(ITF_SERIAL0, DIR_IN, response, &responseLen) == MSG_LIST_EMPTY) {
+	    while (msgListGetFromItf(ITF_BUS1, DIR_IN, response, &responseLen) == MSG_LIST_EMPTY) {
 	        if (time_ms >= req_timeout) {
 	            return BUS_RESPONSE_TIMEOUT;
 	        }
@@ -40,7 +40,7 @@ BusQueryTypeDef BusQuery(UART_HandleTypeDef *huart, char *query, uint32_t queryL
 
 	} else if (serialIndex==1){
 
-	    while (msgListGetFromItf(ITF_SERIAL1, DIR_IN, response, &responseLen) == MSG_LIST_EMPTY) {
+	    while (msgListGetFromItf(ITF_BUS2, DIR_IN, response, &responseLen) == MSG_LIST_EMPTY) {
 	        if (time_ms >= req_timeout) {
 	            return BUS_RESPONSE_TIMEOUT;
 	        }
