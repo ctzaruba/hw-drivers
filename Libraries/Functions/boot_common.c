@@ -1,0 +1,87 @@
+/**
+  ******************************************************************************
+  * File Name          : main.c
+  * Description        : Main program body
+  ******************************************************************************
+
+  ******************************************************************************
+  */
+/* Includes ------------------------------------------------------------------*/
+
+#include "main.h"
+
+
+/**
+ * Spocita a vrati CRC.
+ *
+ * @param pucData
+ * @param ucLength
+ * @return vysledek
+ */
+uint16_t CalcCrc(uint8_t* pucData, uint8_t ucLength){
+	uint16_t ucCrcCalculated = 0, i;
+
+	for(i =0; i < ucLength; i++){
+		ucCrcCalculated += pucData[i];
+	}
+	return ucCrcCalculated;
+}
+
+/**
+ * Spocita CRC a overi, jestli v parametru predane CRC sedi s vypoctenym.
+ *
+ * @param pucData
+ * @param ucLength
+ * @param ucCrcHigh
+ * @param ucCrcLow
+ * @return 0/1
+ */
+uint8_t IsCrcOk(uint8_t* pucData, uint8_t ucLength, uint8_t ucCrcHigh, uint8_t ucCrcLow){
+	return CalcCrc(pucData, ucLength) == ((ucCrcHigh << 8) + ucCrcLow) ? 1 : 0;
+}
+
+
+
+/**
+ * Rozhodne o shodnosti dvou stringu s pomocnym debug infem do konzole.
+ *
+ * @param pucDst
+ * @param pucSrc
+ * @param iLength
+ * @return
+ */
+void DataCpy(uint8_t* pucDst, uint8_t* pucSrc, uint16_t iLength){
+	uint16_t i;
+
+	for(i = 0; i < iLength; i++){
+		pucDst[i] = pucSrc[i];
+	}
+}
+
+
+/**
+ * Rozhodne o shodnosti dvou stringu s pomocnym debug infem do konzole.
+ *
+ * @param pucOne
+ * @param pucTwo
+ * @param ucLength
+ * @return
+ */
+uint8_t StringEquals(uint8_t* pucOne, uint8_t* pucTwo, uint16_t ucLength){
+	uint16_t i;
+
+	for (i = 0; i < ucLength; i++) {
+		if (pucOne[i] != pucTwo[i]){
+			return 0;
+		}
+	}
+	return 1;
+}
+
+
+
+
+
+
+
+
