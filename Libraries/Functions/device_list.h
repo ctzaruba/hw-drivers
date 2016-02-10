@@ -28,7 +28,7 @@
 #define FILE_NAME_LIST_DEV_TEMP 	"Temp.txt"
 #define FILE_NAME_LIST_ERR			"ErrList.txt"
 
-#define FILE_HEADER_LIST_DEV		"# DEVICE LIST 0.00\n\r"
+#define FILE_HEADER_LIST_DEV		"# DEVICE LIST 0.00\n"
 #define FILE_HEADER_LIST_DEV_LENGTH (18)
 
 #define FILE_ERR_HANDLE_ALLOW		(1)
@@ -42,7 +42,7 @@ unsigned char DevList_IsDeviceInList(char * pcDevAddr);
 unsigned char DevList_AddDevice(char * pcDevAddr);
 unsigned char DevList_RemoveDevice(char * pcDevAddrDeleted);
 unsigned char AreStringsEqual(char * pcOne, char * pcTwo, unsigned int iLength);
-inline unsigned char IsLineCommnet(char * pcLine);
+inline unsigned char IsLineComment(char * pcLine);
 
 
 #endif /* __DEVICE_LIST_H */
