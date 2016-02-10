@@ -127,7 +127,10 @@ FRESULT FS_AppendTextToFile(FIL* pFileObj, const char* pcText){
 		HAL_Delay(1);
 	}
 
-	return FS_SaveFile(pFileObj);
+	ucRes = FS_SaveFile(pFileObj);
+	if(ucRes) return ucRes;
+
+	return FR_OK;
 }
 
 
@@ -201,6 +204,23 @@ FRESULT FS_CloseFile( FIL *pFileObj){
 	}
 	return FR_OK;
 }
+
+FRESULT FS_Format(){
+	unsigned char i = 0, ucRes = FR_OK;
+
+	while(1){
+		ucRes = f_mkfs((TCHAR const*)SD_Path, 0, 0);
+		if(ucRes == FR_OK) break;
+
+		if(i > NUMBER_OF_RETRY){
+			return ucRes;
+		}
+		i++;
+		HAL_Delay(1);
+	}
+	return FR_OK;
+}
+
 
 FRESULT FS_RenameFile( char * pcOldName, char * pcNewName){
 	unsigned char i = 0, ucRes = FR_OK;

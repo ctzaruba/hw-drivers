@@ -30,7 +30,7 @@ typedef enum{
 }
 #endif
 
-#define NUMBER_OF_RETRY 			(64)
+#define NUMBER_OF_RETRY 			(8)
 #define ADDRESS_LENGTH				(8)
 
 
@@ -50,6 +50,7 @@ FRESULT FS_SaveFile( FIL *pFileObj);
 FRESULT FS_ReadFile(FIL *pFileObj, char* pcBuff, unsigned int uiBytesToRead,  unsigned int * puiRealBytesCnt);
 FRESULT FS_ReadNextLine(FIL *pFileObj, char* pcBuff, unsigned int uiBytesToRead);
 FRESULT FS_CloseFile( FIL *pFileObj);
+FRESULT FS_Format();
 FRESULT FS_RenameFile( char * pcOldName, char * pcNewName);
 FRESULT FS_RemoveFile( char * pcName);
 
