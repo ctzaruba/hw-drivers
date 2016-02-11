@@ -12,7 +12,6 @@
 #include "interface_usb_list.h"
 //#include "rs485.h"
 #include "msg.h"
-#include "dev.h"
 #include "crlf.h"
 
 #define APP_RX_DATA_SIZE  100
