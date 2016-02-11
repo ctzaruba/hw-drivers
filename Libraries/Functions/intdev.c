@@ -8,7 +8,7 @@
   *
   ******************************************************************************/
 #include "filesystem.h"
-#include "device_list.h"
+#include "intdev.h"
 #include "ff.h"
 //#include "kit_leds.h"
 #include "msg.h"

@@ -1,11 +1,11 @@
 /**
   ******************************************************************************
-  * File Name          : device_list.h
+  * File Name          : intdev.h
   * Description        : 
   ******************************************************************************/
 
-#ifndef __DEVICE_LIST_H
-#define __DEVICE_LIST_H
+#ifndef __INTDEV_H
+#define __INTDEV_H
 
 #ifdef __cplusplus
  extern "C" {
@@ -46,4 +46,4 @@ unsigned char AreStringsEqual(char * pcOne, char * pcTwo, unsigned int iLength);
 inline unsigned char IsLineComment(char * pcLine);
 
 
-#endif /* __DEVICE_LIST_H */
+#endif /* __INTDEV_H */
