@@ -11,57 +11,57 @@
 
 #include "dev.h"
 
-LIST(deviceList);
+LIST(extDevList);
 
-void devListInit(void){
-	list_init(deviceList);
+void External_DevListInit(void){
+	list_init(extDevList);
 }
 
-DevList_StatusTypeDef devListAddDev(struct node_dev_struct	device){
-	struct node_dev_struct		*tmpDev;
+ExtDevList_TypeDef External_DevListAddDev(struct node_extdev_struct	device){
+	struct node_extdev_struct		*tmpDev;
 
 	// zkontroluje, jestli už náhodou v seznamu takové zařízení není
-	for(tmpDev = list_head(deviceList);
+	for(tmpDev = list_head(extDevList);
 		tmpDev!=NULL;
 		tmpDev = list_item_next(tmpDev)){
 
 		if(tmpDev->address == device.address){
-			return DEV_LIST_EXIST;
+			return EXTDEV_LIST_EXIST;
 		}
 	}
 
 	// alokuje v paměti místo pro uzel
-	tmpDev= (struct node_dev_struct *)malloc(sizeof(struct node_dev_struct));
+	tmpDev= (struct node_extdev_struct *)malloc(sizeof(struct node_extdev_struct));
 	// pokud se nepodaří alokovat místo, funkce vrátí chybu
-	if(tmpDev == NULL) return DEV_LIST_ERROR;
+	if(tmpDev == NULL) return EXTDEV_LIST_ERROR;
 
 	// zkopíruje data ze struktury v parametru do nově alokovaného místa
-	memcpy(tmpDev, &device, sizeof(struct node_dev_struct));
+	memcpy(tmpDev, &device, sizeof(struct node_extdev_struct));
 
 	// přidá do spojového seznamu
-	list_add(deviceList, tmpDev);
+	list_add(extDevList, tmpDev);
 
-	return DEV_LIST_OK;
+	return EXTDEV_LIST_OK;
 }
 
-DevList_StatusTypeDef devListGetDev(struct node_dev_struct	*device, uint32_t cnt){
+ExtDevList_TypeDef External_DevListGetDev(struct node_extdev_struct	*device, uint32_t cnt){
 
-	struct node_dev_struct		*tmpDev;
+	struct node_extdev_struct		*tmpDev;
 	uint8_t i;
 
-	tmpDev = list_head(deviceList);
+	tmpDev = list_head(extDevList);
 
 	for(i=0; i<cnt; i++) {
 		tmpDev = list_item_next(tmpDev);
 	}
 
-	memcpy(device, tmpDev, sizeof(struct node_dev_struct));
+	memcpy(device, tmpDev, sizeof(struct node_extdev_struct));
 
-	return DEV_LIST_OK;
+	return EXTDEV_LIST_OK;
 }
 
-uint8_t devListLength(){
+uint8_t External_DevListLength(){
 
-	return list_length(deviceList);
+	return list_length(extDevList);
 
 }
