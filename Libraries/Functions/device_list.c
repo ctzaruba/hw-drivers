@@ -17,7 +17,6 @@
 #include "interface_usb_list.h"
 #include "main.h"
 
-
 FIL FileDevList, FileDevListTemp;
 
 // Inicializace Device listu.
@@ -25,7 +24,7 @@ FIL FileDevList, FileDevListTemp;
 // pokud soubor existuje, zkontroluje se hlavicka
 // Return 0 - vse je OK (soubor se vytvoril, popr. existoval validni)
 // return cislo = chyba
-FRESULT DevList_Init(void){
+FRESULT Internal_DevListInit(void){
 	char pcBuff[64];
 	char ucRes = FR_OK;
 
@@ -75,7 +74,7 @@ FRESULT DevList_Init(void){
 // Return 0 - zarizeni neni v listu.
 // Return 1 - zarizeni je v listu.
 // Return 2 - problem s FS.
-unsigned char DevList_IsDeviceInList(char * pcDevAddr){
+unsigned char Internal_DevListIsDevInList(char * pcDevAddr){
 	char pcDevAddrLoc[64];	// 8 znaku + cr lf
 	char ucRes = FR_OK;
 
@@ -105,7 +104,7 @@ unsigned char DevList_IsDeviceInList(char * pcDevAddr){
 // Return 0 - zarizeni uspesne pridano.
 // Return 1 - zarizeni s danou adresou tam uz je.
 // Return 2 - problem s FS.
-unsigned char DevList_AddDevice(char * pcDevAddr){
+unsigned char Internal_DevListAddDev(char * pcDevAddr){
 	char pcDevAddrLoc[64];	// 8 znaku + cr lf
 	char ucRes = 0;
 
@@ -113,7 +112,7 @@ unsigned char DevList_AddDevice(char * pcDevAddr){
 	strcat(pcDevAddrLoc, "\n");
 
 	// Je tam uz takove zarizeni?
-	ucRes = DevList_IsDeviceInList(pcDevAddr);
+	ucRes = Internal_DevListIsDevInList(pcDevAddr);
 	// zařízení už je v listu
 	if(ucRes) {
 		return ucRes;
@@ -139,7 +138,7 @@ unsigned char DevList_AddDevice(char * pcDevAddr){
 // Return 0 - list interních zařízení je prázdný
 // return kladné číslo = počet interně uložených zařízení
 
-int DevList_Length(){
+int Internal_DevListLength(){
 	char pcDevAddrLoc[64];	// 8 znaku + cr lf
 	FRESULT ucRes = FR_OK;
 	int ucCnt = 0;
@@ -164,7 +163,7 @@ int DevList_Length(){
 	return ucCnt;
 }
 
-unsigned char DevList_GetDevice(char * pcDevAddr, uint32_t cnt){
+unsigned char Internal_DevListGetDev(char * pcDevAddr, uint32_t cnt){
 
 	char buffer[64];	// 8 znaku + cr lf
 	char ucRes = 0;
@@ -199,7 +198,7 @@ unsigned char DevList_GetDevice(char * pcDevAddr, uint32_t cnt){
 // Return 0 - smazani adresy bylo uspesne.
 // Return 1 - zadna adresa nebyla smazana.
 // Return 2 - problem s FS.
-unsigned char DevList_RemoveDevice(char * pcDevAddrDeleted){
+unsigned char Internal_DevListRemoveDev(char * pcDevAddrDeleted){
 	char pcDevAddrLoc[64];	// 8 znaku + cr lf
 	char ucRes = 0, ucCntr = 0;
 
