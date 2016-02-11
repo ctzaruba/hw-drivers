@@ -1,10 +1,10 @@
 /**
   ******************************************************************************
-  * @file    system_stm32f0xx.h
+  * @file    system_stm32f10x.h
   * @author  MCD Application Team
-  * @version V2.2.2
-  * @date    26-June-2015
-  * @brief   CMSIS Cortex-M0 Device System Source File for STM32F0xx devices.  
+  * @version V4.0.2
+  * @date    18-December-2015
+  * @brief   CMSIS Cortex-M3 Device Peripheral Access Layer System Header File.
   ******************************************************************************
   * @attention
   *
@@ -39,21 +39,21 @@
   * @{
   */
 
-/** @addtogroup stm32f0xx_system
+/** @addtogroup stm32f10x_system
   * @{
   */  
   
 /**
   * @brief Define to prevent recursive inclusion
   */
-#ifndef __SYSTEM_STM32F0XX_H
-#define __SYSTEM_STM32F0XX_H
+#ifndef __SYSTEM_STM32F10X_H
+#define __SYSTEM_STM32F10X_H
 
 #ifdef __cplusplus
  extern "C" {
 #endif 
 
-/** @addtogroup STM32F0xx_System_Includes
+/** @addtogroup STM32F10x_System_Includes
   * @{
   */
 
@@ -62,24 +62,17 @@
   */
 
 
-/** @addtogroup STM32F0xx_System_Exported_types
+/** @addtogroup STM32F10x_System_Exported_types
   * @{
   */
-  /* This variable is updated in three ways:
-      1) by calling CMSIS function SystemCoreClockUpdate()
-      3) by calling HAL API function HAL_RCC_GetHCLKFreq()
-      3) by calling HAL API function HAL_RCC_ClockConfig()
-         Note: If you use this function to configure the system clock; then there
-               is no need to call the 2 first functions listed above, since SystemCoreClock
-               variable is updated automatically.
-  */
+
 extern uint32_t SystemCoreClock;          /*!< System Clock Frequency (Core Clock) */
 
 /**
   * @}
   */
 
-/** @addtogroup STM32F0xx_System_Exported_Constants
+/** @addtogroup STM32F10x_System_Exported_Constants
   * @{
   */
 
@@ -87,7 +80,7 @@ extern uint32_t SystemCoreClock;          /*!< System Clock Frequency (Core Cloc
   * @}
   */
 
-/** @addtogroup STM32F0xx_System_Exported_Macros
+/** @addtogroup STM32F10x_System_Exported_Macros
   * @{
   */
 
@@ -95,7 +88,7 @@ extern uint32_t SystemCoreClock;          /*!< System Clock Frequency (Core Cloc
   * @}
   */
 
-/** @addtogroup STM32F0xx_System_Exported_Functions
+/** @addtogroup STM32F10x_System_Exported_Functions
   * @{
   */
   
@@ -109,7 +102,7 @@ extern void SystemCoreClockUpdate(void);
 }
 #endif
 
-#endif /*__SYSTEM_STM32F0XX_H */
+#endif /*__SYSTEM_STM32F10X_H */
 
 /**
   * @}
