@@ -22,11 +22,19 @@
 
 #define BOOT_UART_TIME_OUT			(5000)	// timeout v ms
 
+
 #define BOOT_MSG_FLASH_ME			((uint8_t *)"FlashMe\n\r")
-#define BOOT_MSG_ACK				((uint8_t *)"ACK")
-#define BOOT_MSG_UNKNOWN_PCKT		((uint8_t *)"NAK:UNKNOWN PACKET")
-#define BOOT_MSG_BAD_CRC			((uint8_t *)"NAK:CRC")
-#define BOOT_MSG_TIMEOUT_LENGTH		((uint8_t *)"NAK:TIMEOUT:BINARY LENGTH NOT SEND")
+#define BOOT_MSG_ACK				((uint8_t *)"ACK\n\r")
+#define BOOT_MSG_BAD_CRC			((uint8_t *)"NAK:CRC\n\r")
+#define BOOT_MSG_UNKNOWN_PCKT		((uint8_t *)"NAK:UNKNOWN PACKET\n\r")
+#define BOOT_MSG_PCKT_NUM_ERR		((uint8_t *)"NAK:INVALID PACKET NUMBER\n\r")
+#define BOOT_MSG_TIMEOUT_LENGTH		((uint8_t *)"NAK:TIMEOUT:BINARY LENGTH NOT SEND\n\r")
+#define BOOT_MSG_TIMEOUT_DATA		((uint8_t *)"NAK:TIMEOUT:BINARY DATA NOT SEND\n\r")
+#define BOOT_MSG_FLASH_WRITE_FAIL	((uint8_t *)"NAK:FLASH WRITE\n\r")
+#define BOOT_MSG_FLASH_ERASE_FAIL	((uint8_t *)"NAK:FLASH ERASE\n\r")
+#define BOOT_MSG_BUFF_OVERRUN		((uint8_t *)"NAK:BUFFER OVERRUN\n\r")
+#define BOOT_MSG_BIN_TOO_LARGE		((uint8_t *)"NAK:BIN TOO LARGE\n\r")
+
 
 #define BOOT_PCK_ID_INFO			('i')
 #define BOOT_PCK_ID_DATA			('d')
