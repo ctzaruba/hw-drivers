@@ -79,6 +79,26 @@ uint8_t StringEquals(uint8_t* pucOne, uint8_t* pucTwo, uint16_t ucLength){
 }
 
 
+/**
+ * Prevede string na cele cislo.
+ *
+ * @param pcStr - string s celym cislem, musi zacinat cislici
+ * @param ucLen - delka stringu (kolik znaku funkce vyhodnocuje)
+ * @return vraci cele cislo
+ */
+uint32_t ScanInt(uint8_t * pcStr, uint8_t ucLen){
+    uint8_t i;
+    uint32_t ulRet = 0;
+
+    for(i = 0; i < ucLen; i++){
+    	if ((pcStr[i] < '0') || (pcStr[i] > '9')){
+    		break;;
+    	}
+    	ulRet = 10 * ulRet + pcStr[i] - '0';
+    }
+    return ulRet;
+}
+
 
 
 
