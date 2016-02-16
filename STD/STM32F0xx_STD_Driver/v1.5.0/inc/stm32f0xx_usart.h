@@ -451,7 +451,18 @@ typedef struct
   *   ZZZZ: Flag position
   * @{
   */
-
+/*
+1. USART_IT_TXE : to indicate the status of the transmit buffer register
+2. USART_IT_RXNE : to indicate the status of the receive buffer register
+3. USART_IT_TC : to indicate the status of the transmit operation
+4. USART_IT_IDLE : to indicate the status of the Idle Line
+5. USART_IT_CTS : to indicate the status of the nCTS input
+6. USART_IT_LBD : to indicate the status of the LIN break detection
+7. USART_IT_NE : to indicate if a noise error occur
+8. USART_IT_FE : to indicate if a frame error occur
+9. USART_IT_PE : to indicate if a parity error occur
+10. USART_IT_ORE : to indicate if an Overrun error occur
+*/
 #define USART_IT_WU                          ((uint32_t)0x00140316) /*!< Not available for  STM32F030 devices */
 #define USART_IT_CM                          ((uint32_t)0x0011010E)
 #define USART_IT_EOB                         ((uint32_t)0x000C011B) /*!< Not available for  STM32F030 devices */
