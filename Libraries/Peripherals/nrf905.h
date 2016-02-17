@@ -68,6 +68,10 @@ void NRF905_SetRx(void);
 void NRF905_TxPacket(uint8_t *TxBuffer);
 void NRF905_RxPacket(uint8_t *RxBuffer);
 
+// zapne nebo vypne poslouchání bezdrátu
+void NRF905_Start();
+void NRF905_Stop();
+
 void NRF905_DRCallback();
 void NRF905_MessageReceived(char *msg, uint32_t len);
 
