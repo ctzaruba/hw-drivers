@@ -30,11 +30,11 @@ typedef enum
 
 typedef enum
 {
-	EXTDEV_STATUS_AVAILABLE	= 0x01, // zařízení je přítomno na sběrnici
-	EXTDEV_STATUS_KNOWN		= 0x02,	// zařízení mám uloženo v paměti (např. na kartě) a znám ho
-	EXTDEV_STATUS_WORKING	= 0x04, // pokud je zařízení přítomno na sběrnici a zároveň ho mám uložené, prohlásím ho za funkční
-	EXTDEV_STATUS_TIMEOUT	= 0x08, // zařízení neodpovědělo při posledním dotazu
-	EXTDEV_STATUS_DEAD		= 0x10	// zařízení jsem prohlásil za mrtvé/odpojené a dál se s ním nebudu bavit
+	EXTDEV_STATUS_AVAILABLE	= 0b00000001,	// zařízení je přítomno na sběrnici
+	EXTDEV_STATUS_KNOWN		= 0b00000010,	// zařízení mám uloženo v paměti (např. na kartě) a znám ho
+	EXTDEV_STATUS_WORKING	= 0b00000100,	// pokud je zařízení přítomno na sběrnici a zároveň ho mám uložené, prohlásím ho za funkční
+	EXTDEV_STATUS_TIMEOUT	= 0b00001000,	// zařízení neodpovědělo při posledním dotazu
+	EXTDEV_STATUS_DEAD		= 0b00010000	// zařízení jsem prohlásil za mrtvé/odpojené a dál se s ním nebudu bavit
 } ExtDevList_StatusTypeDef;
 
 struct node_extdev_struct {
