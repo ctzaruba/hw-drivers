@@ -99,6 +99,20 @@ uint32_t ScanInt(uint8_t * pcStr, uint8_t ucLen){
     return ulRet;
 }
 
+/**
+ * Vypocita, kolik paketu mam odesilat.
+ *
+ * @param binSize
+ * @return
+ */
+uint32_t PacketsCnt(uint32_t ulSize) {
+	uint32_t pcktCnt = ulSize/ BOOT_PCKT_SIZE_DATA; 	// Spocitam pocet packetu
+
+	if (ulSize != (pcktCnt * BOOT_PCKT_SIZE_DATA)) { 	// Pokud to nevyslo na cele pakety, prijde navic jeden jen castecny plny.
+		pcktCnt++;
+	}
+	return pcktCnt;
+}
 
 
 
