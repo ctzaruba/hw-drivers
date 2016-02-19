@@ -16,8 +16,14 @@
  extern "C" {
 #endif
 
-void Clock_EnableUsart(UART_HandleTypeDef *huart);
+// zapnutí hodin jednotlivého portu (argument je GPIOA, GPIOB...)
 void Clock_EnablePort(GPIO_TypeDef *PORTx);
+
+// zapnutí hodin pro U(S)ART
+void Clock_EnableUsart(UART_HandleTypeDef *huart);
+
+// zapnutí hodin pro SPI
+void Clock_EnableSPI(SPI_HandleTypeDef *hspi);
               
 #ifdef __cplusplus
 }

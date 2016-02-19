@@ -9,15 +9,77 @@
 
 #include "stm32xxxx_clock.h"
 
-void Clock_EnableUsart(UART_HandleTypeDef *huart){
+void Clock_EnablePort(GPIO_TypeDef *PORTx){
 
-	/*
-	// TODO:Dodělat
-	// Check the UART handle allocation
-	if(huart == NULL){
-		return HAL_ERROR;
-	}
-	*/
+	#ifdef GPIOA
+		if(PORTx==GPIOA){
+			__GPIOA_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOB
+		if(PORTx==GPIOB){
+			__GPIOB_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOC
+		if(PORTx==GPIOC){
+			__GPIOC_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOD
+		if(PORTx==GPIOD){
+			__GPIOD_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOE
+		if(PORTx==GPIOE){
+			__GPIOE_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOF
+		if(PORTx==GPIOF){
+			__GPIOF_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOG
+		if(PORTx==GPIOG){
+			__GPIOB_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOH
+		if(PORTx==GPIOH){
+			__GPIOH_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOI
+		if(PORTx==GPIOI){
+			__GPIOI_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOJ
+		if(PORTx==GPIOJ){
+			__GPIOJ_CLK_ENABLE();
+		}
+	#endif
+
+	#ifdef GPIOK
+		if(PORTx==GPIOK){
+			__GPIOK_CLK_ENABLE();
+		}
+	#endif
+
+}
+
+void Clock_EnableUsart(UART_HandleTypeDef *huart){
 
 	#ifdef USART1
 		if(huart->Instance==USART1){
@@ -116,71 +178,53 @@ void Clock_EnableUsart(UART_HandleTypeDef *huart){
 	#endif
 }
 
-void Clock_EnablePort(GPIO_TypeDef *PORTx){
+void Clock_EnableSPI(SPI_HandleTypeDef *hspi){
 
-	#ifdef GPIOA
-		if(PORTx==GPIOA){
-			__GPIOA_CLK_ENABLE();
+	#ifdef SPI1
+		if(hspi->Instance==SPI1){
+			__HAL_RCC_SPI1_CLK_ENABLE();
 		}
 	#endif
 
-	#ifdef GPIOB
-		if(PORTx==GPIOB){
-			__GPIOB_CLK_ENABLE();
+	#ifdef SPI2
+		if(hspi->Instance==SPI2){
+			__HAL_RCC_SPI2_CLK_ENABLE();
 		}
 	#endif
 
-	#ifdef GPIOC
-		if(PORTx==GPIOC){
-			__GPIOC_CLK_ENABLE();
+	#ifdef SPI3
+		if(hspi->Instance==SPI3){
+			__HAL_RCC_SPI3_CLK_ENABLE();
 		}
 	#endif
 
-	#ifdef GPIOD
-		if(PORTx==GPIOD){
-			__GPIOD_CLK_ENABLE();
+	#ifdef SPI4
+		if(hspi->Instance==SPI4){
+			__HAL_RCC_SPI4_CLK_ENABLE();
 		}
 	#endif
 
-	#ifdef GPIOE
-		if(PORTx==GPIOE){
-			__GPIOE_CLK_ENABLE();
+	#ifdef SPI5
+		if(hspi->Instance==SPI5){
+			__HAL_RCC_SPI5_CLK_ENABLE();
 		}
 	#endif
 
-	#ifdef GPIOF
-		if(PORTx==GPIOF){
-			__GPIOF_CLK_ENABLE();
+	#ifdef SPI6
+		if(hspi->Instance==SPI6){
+			__HAL_RCC_SPI6_CLK_ENABLE();
 		}
 	#endif
 
-	#ifdef GPIOG
-		if(PORTx==GPIOG){
-			__GPIOB_CLK_ENABLE();
+	#ifdef SPI7
+		if(hspi->Instance==SPI7){
+			__HAL_RCC_SPI7_CLK_ENABLE();
 		}
 	#endif
 
-	#ifdef GPIOH
-		if(PORTx==GPIOH){
-			__GPIOH_CLK_ENABLE();
-		}
-	#endif
-
-	#ifdef GPIOI
-		if(PORTx==GPIOI){
-			__GPIOI_CLK_ENABLE();
-		}
-	#endif
-
-	#ifdef GPIOJ
-		if(PORTx==GPIOJ){
-			__GPIOJ_CLK_ENABLE();
-		}
-	#endif
-
-	#ifdef GPIOK
-		if(PORTx==GPIOK){
-			__GPIOK_CLK_ENABLE();
+	#ifdef SPI8
+		if(hspi->Instance==SPI8){
+			__HAL_RCC_SPI8_CLK_ENABLE();
 		}
 	#endif
 
