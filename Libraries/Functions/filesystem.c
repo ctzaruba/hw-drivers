@@ -263,6 +263,41 @@ FRESULT FS_RemoveFile( char * pcName){
 	return FR_OK;
 }
 
+
+
+// Change current directory
+// change to dir1 under root dir use FS_ChangeDir("/dir1");
+FRESULT FS_ChangeDir(uint8_t* pcName){
+	unsigned char i = 0, ucRes = FR_OK;
+
+	if ((pcName == NULL) ){
+		return FR_INVALID_NAME;
+	}
+
+	while(1){
+		// Seek to end of the file to append data
+		ucRes = f_chdir(pcName);
+		if(ucRes == FR_OK) break;
+
+		if(i > NUMBER_OF_RETRY){
+			/*
+			sprintf(usbbuffer, "File SeekToStart ERROR #%d\n", ucRes);
+			msgListAdd(usbOutcommingList, 0, usbbuffer, strlen(usbbuffer), PRIORITY_NORMAL);
+			Error_Handler();
+			*/
+			return ucRes;
+		}
+		i++;
+		HAL_Delay(1);
+	}
+
+	return FR_OK;
+
+}
+
+
+
+
 // Vraci 1 kdyz bylo dosazeno konce soboru.
 // Jinak vraci 0.
 unsigned char FS_EoF( FIL *pFileObj){
@@ -296,6 +331,7 @@ FRESULT FS_SeekToStart( FIL *pFileObj){
 
 	return FR_OK;
 }
+
 
 
 
