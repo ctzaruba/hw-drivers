@@ -11,10 +11,9 @@
  extern "C" {
 #endif
 
-typedef struct
-{
+#include "stm32xxxx_hal.h"
 
-}NRF905_HandleTypeDef;
+#include "msg.h"
 
 typedef enum
 {
@@ -34,39 +33,78 @@ typedef enum
 	NRF905_RRP		= 0x24
 }NRF905_Cmd_TypeDef;
 
-void NRF905_HandlerDefaults(NRF905_HandleTypeDef *wirelessHandler);
+// struktura pro uchování pinů v paměti
+// TODO: nebude to fungovat pro více handlerů různých SPI, předělat do pole
+struct NRF905_PinsStruct {
+	uint16_t	pinSS;
+	uint16_t	pinDR;
+	uint16_t	pinAM;
+	uint16_t	pinCD;
+	uint16_t	pinPWR;
+	uint16_t	pinTRXCE;
+	uint16_t	pinTXEN;
+	GPIO_TypeDef *portSS;
+	GPIO_TypeDef *portDR;
+	GPIO_TypeDef *portAM;
+	GPIO_TypeDef *portCD;
+	GPIO_TypeDef *portPWR;
+	GPIO_TypeDef *portTRXCE;
+	GPIO_TypeDef *portTXEN;
+};
 
-void NRF905_Init(void);
+// inicializace pinů připojených k SPI, provést jako první
+void SPI_Pin_InitMOSI(GPIO_TypeDef* GPIO_PortMOSI, uint16_t GPIO_PinMOSI, uint8_t AfMOSI);
+void SPI_Pin_InitMISO(GPIO_TypeDef* GPIO_PortMISO, uint16_t GPIO_PinMISO, uint8_t AfMISO);
+void SPI_Pin_InitSCK(GPIO_TypeDef* GPIO_PortSCK, uint16_t GPIO_PinSCK, uint8_t AfSCK);
+void SPI_Pin_InitSS(GPIO_TypeDef* GPIO_PortSS, uint16_t GPIO_PinSS);
 
-void NRF905_WriteConfiguration(uint8_t *configuration);
-void NRF905_ReadConfiguration(uint8_t *configuration);
+// inicializace samotného SPI, provést jako druhé
+void SPI_Port_Init(SPI_HandleTypeDef *hspi);
 
-/*
-void NRF905_GetDefaultConfiguration(uint8_t *configuration);
-void NRF905_SetDefaultConfiguration(uint8_t *configuration);
-*/
+// inicializace jednotlivých pinů NRF905, provést jako třetí
+void NRF905_Pin_InitDR(GPIO_TypeDef* GPIO_PortDR, uint16_t GPIO_PinDR);
+void NRF905_Pin_InitAM(GPIO_TypeDef* GPIO_PortAM, uint16_t GPIO_PinAM);
+void NRF905_Pin_InitCD(GPIO_TypeDef* GPIO_PortCD, uint16_t GPIO_PinCD);
+void NRF905_Pin_InitPWR(GPIO_TypeDef* GPIO_PortPWR, uint16_t GPIO_PinPWR);
+void NRF905_Pin_InitTRXCE(GPIO_TypeDef* GPIO_PortTRXCE, uint16_t GPIO_PinTRXCE);
+void NRF905_Pin_InitTXEN(GPIO_TypeDef* GPIO_PortTXEN, uint16_t GPIO_PinTXEN);
 
-void NRF905_GetChno(uint32_t *chno);
-void NRF905_GetAutoRetran(uint8_t *autoRetran);
-void NRF905_GetRxRedPwr(uint8_t *rxRedPwr);
-void NRF905_GetPaPwr(uint8_t *paPwr);
-void NRF905_GetHfreqPll(uint8_t *hfreqPll);
-void NRF905_GetTxAfw(uint8_t *txAfw);
-void NRF905_GetRxAfw(uint8_t *rxAfw);
-void NRF905_GetRxPw(uint8_t *rxPw);
-void NRF905_GetTxPw(uint8_t *txPw);
-void NRF905_GetRxAddress(uint32_t *rxAddress);
-void NRF905_GetCrcMode(uint8_t *crcMode);
-void NRF905_GetCrcEn(uint8_t *crcEn);
-void NRF905_GetXof(uint8_t *xof);
-void NRF905_GetUpClkEn(uint8_t *upClkEn);
-void NRF905_GetUpClkFreq(uint8_t *upClkFreq);
+// inicializace samotného NRF905, provést jako poslední,
+// v této chvíli už musí být nastavené a inicializované všechny piny a SPI
+void NRF905_Init(SPI_HandleTypeDef *hspi);
 
-void NRF905_SetTx(void);
-void NRF905_SetRx(void);
+// konfigurace NRF905
+void NRF905_WriteConfiguration(SPI_HandleTypeDef *hspi, uint8_t *configuration);
+void NRF905_ReadConfiguration(SPI_HandleTypeDef *hspi, uint8_t *configuration);
 
-void NRF905_TxPacket(uint8_t *TxBuffer);
-void NRF905_RxPacket(uint8_t *RxBuffer);
+// vytažení některých parametrů
+void NRF905_Config_GetChno(SPI_HandleTypeDef *hspi, uint32_t *chno);
+void NRF905_Config_GetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t *autoRetran);
+void NRF905_Config_GetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t *rxRedPwr);
+void NRF905_Config_GetPaPwr(SPI_HandleTypeDef *hspi, uint8_t *paPwr);
+void NRF905_Config_GetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t *hfreqPll);
+void NRF905_Config_GetTxAfw(SPI_HandleTypeDef *hspi, uint8_t *txAfw);
+void NRF905_Config_GetRxAfw(SPI_HandleTypeDef *hspi, uint8_t *rxAfw);
+void NRF905_Config_GetRxPw(SPI_HandleTypeDef *hspi, uint8_t *rxPw);
+void NRF905_Config_GetTxPw(SPI_HandleTypeDef *hspi, uint8_t *txPw);
+void NRF905_Config_GetRxAddress(SPI_HandleTypeDef *hspi, uint32_t *rxAddress);
+void NRF905_Config_GetCrcMode(SPI_HandleTypeDef *hspi, uint8_t *crcMode);
+void NRF905_Config_GetCrcEn(SPI_HandleTypeDef *hspi, uint8_t *crcEn);
+void NRF905_Config_GetXof(SPI_HandleTypeDef *hspi, uint8_t *xof);
+void NRF905_Config_GetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t *upClkEn);
+void NRF905_Config_GetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t *upClkFreq);
+
+// přepnutí do režimu TX nebo RX
+void NRF905_SetTx(SPI_HandleTypeDef *hspi);
+void NRF905_SetRx(SPI_HandleTypeDef *hspi);
+
+// odeslání/přečtení packetu
+void NRF905_TxPacket(SPI_HandleTypeDef *hspi, uint8_t *TxBuffer, uint32_t len);
+void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t len);
+
+// zapne nebo vypne poslouchání bezdrátu (zahazuje nebo nezahazuje přijatá data, vysílač pořád běží)
+void NRF905_Start();
+void NRF905_Stop();
 
 void NRF905_DRCallback();
 void NRF905_MessageReceived(char *msg, uint32_t len);

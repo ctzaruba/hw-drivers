@@ -60,7 +60,7 @@ ExtDevList_TypeDef External_DevListGetDev(struct node_extdev_struct	*device, uin
 	return EXTDEV_LIST_OK;
 }
 
-uint8_t External_DevListLength(){
+uint32_t External_DevListLength(){
 
 	return list_length(extDevList);
 
