@@ -194,14 +194,12 @@ void NRF905_Pin_InitCD(GPIO_TypeDef* GPIO_PortCD, uint16_t GPIO_PinCD){
 		Clock_EnablePort(pinstruct.portCD);
 	}
 
-	/*
 	// CD as input
 	GPIO_InitStruct.Pin = pinstruct.pinCD;
 	GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
 	GPIO_InitStruct.Pull = GPIO_NOPULL;
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portCD, &GPIO_InitStruct);
-	*/
 
 }
 
