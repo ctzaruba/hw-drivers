@@ -54,6 +54,8 @@ FRESULT FS_Format();
 FRESULT FS_RenameFile( char * pcOldName, char * pcNewName);
 FRESULT FS_RemoveFile( char * pcName);
 
+FRESULT FS_ChangeDir(uint8_t* pcName);
+
 unsigned char FS_EoF( FIL *pFileObj);
 FRESULT FS_SeekToStart( FIL *pFileObj);
 
