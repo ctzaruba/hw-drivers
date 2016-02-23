@@ -12,8 +12,8 @@
 #endif
 
 #include "stm32xxxx_hal.h"
-
-#include "msg.h"
+#include "stm32xxxx_clock.h"
+#include "string.h"
 
 typedef enum
 {
@@ -100,14 +100,16 @@ void NRF905_SetRx(SPI_HandleTypeDef *hspi);
 
 // odeslání/přečtení packetu
 void NRF905_TxPacket(SPI_HandleTypeDef *hspi, uint8_t *TxBuffer, uint32_t len);
-void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t len);
+void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len);
 
 // zapne nebo vypne poslouchání bezdrátu (zahazuje nebo nezahazuje přijatá data, vysílač pořád běží)
 void NRF905_Start();
 void NRF905_Stop();
 
+void NRF905_SetDRInterrupt(IRQn_Type IRQn, uint32_t PreemptPriority, uint32_t SubPriority);
+
 void NRF905_DRCallback();
-void NRF905_MessageReceived(char *msg, uint32_t len);
+void NRF905_MessageReceived(SPI_HandleTypeDef *hspi, char *msg, uint32_t len);
 
 void NRF905_Error_Handler(void);
 
