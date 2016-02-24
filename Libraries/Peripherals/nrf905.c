@@ -368,7 +368,7 @@ void NRF905_TxPacket(SPI_HandleTypeDef *hspi, uint8_t *TxBuffer, uint32_t len){
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_SET); // SS high
 
 	// Set TRX_CE high, start Tx data transmission, CE pulse
-	HAL_GPIO_WritePin(GPIOC, pinstruct.pinTXEN, GPIO_PIN_SET);	// TXEN high, přidáno; TODO: odstranit GPIOC
+	HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_SET);	// TXEN high
 	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_SET);	// TRX_CE
 	HAL_Delay(1); // TODO: stačí 10 mikrosekund puls (pg. 17, flowchart ShockBurst transmit of nRF905)
 	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET);	// TRX_CE
