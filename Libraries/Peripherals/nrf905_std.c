@@ -448,27 +448,6 @@ void NRF905_Config_GetUpClkFreq(SPI_TypeDef* SPIx, uint8_t *upClkFreq){
     *upClkFreq = tmp;
 }
 
-/*
-void NRF905_SetDRInterrupt(IRQn_Type IRQn, uint8_t ExtiPortSource, uint8_t ExtiPinSource, uint32_t ExtiLine, uint32_t Priority){
-
-	EXTI_InitTypeDef EXTI_InitStruct;
-	NVIC_InitTypeDef NVIC_InitStruct;
-
-	SYSCFG_EXTILineConfig(ExtiPortSource, ExtiPinSource);
-
-	EXTI_InitStruct.EXTI_Line = ExtiLine;
-	EXTI_InitStruct.EXTI_LineCmd = ENABLE;
-	EXTI_InitStruct.EXTI_Mode = EXTI_Mode_Interrupt;
-	EXTI_InitStruct.EXTI_Trigger = EXTI_Trigger_Rising;
-	EXTI_Init(&EXTI_InitStruct);
-
-	NVIC_InitStruct.NVIC_IRQChannel = IRQn;
-	NVIC_InitStruct.NVIC_IRQChannelPriority = Priority;
-	NVIC_InitStruct.NVIC_IRQChannelCmd = ENABLE;
-	NVIC_Init(&NVIC_InitStruct);
-}
-*/
-
 void NRF905_Start(){
 	wirelessRunning = 1;
 }

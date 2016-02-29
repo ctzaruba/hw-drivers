@@ -83,7 +83,7 @@ void NRF905_Start();
 void NRF905_Stop();
 uint8_t SPI1_Send(uint8_t data);
 void NRF905_DRCallback(SPI_TypeDef* SPIx);
-//NRF905_MessageReceived(SPI_TypeDef* SPIx, char *msg, uint32_t len);
+void NRF905_MessageReceived(SPI_TypeDef* SPIx, char *msg, uint32_t len);
 void NRF905_Error_Handler(void);
 
 #ifdef __cplusplus
