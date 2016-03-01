@@ -35,9 +35,9 @@
 	#define BOOT_MSG_BUFF_OVERRUN		((uint8_t *)"NAK:BUFFER OVERRUN\n\r")
 	#define BOOT_MSG_BIN_TOO_LARGE		((uint8_t *)"NAK:BIN TOO LARGE\n\r")
 #else
-	#define BOOT_MSG_FLASH_ME			((uint8_t *)"FlashMe\n\r")
-	#define BOOT_MSG_ACK				((uint8_t *)"ACK\n\r")
-	#define BOOT_MSG_NAK				((uint8_t *)"NAK\n\r")
+	#define BOOT_MSG_FLASH_ME			((uint8_t *)"FlashMe")
+	#define BOOT_MSG_ACK				((uint8_t *)"ACK")
+	#define BOOT_MSG_NAK				((uint8_t *)"NAK")
 	#define BOOT_MSG_BAD_CRC			BOOT_MSG_NAK
 	#define BOOT_MSG_UNKNOWN_PCKT		BOOT_MSG_NAK
 	#define BOOT_MSG_PCKT_NUM_ERR		BOOT_MSG_NAK
