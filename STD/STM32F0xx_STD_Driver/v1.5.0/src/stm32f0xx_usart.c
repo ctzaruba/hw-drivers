@@ -239,14 +239,14 @@ void USART_Init(USART_TypeDef* USARTx, USART_InitTypeDef* USART_InitStruct)
   RCC_ClocksTypeDef RCC_ClocksStatus;
   
   /* Check the parameters */
-  assert_param(IS_USART_ALL_PERIPH(USARTx));
+  /*assert_param(IS_USART_ALL_PERIPH(USARTx));
   assert_param(IS_USART_BAUDRATE(USART_InitStruct->USART_BaudRate));  
   assert_param(IS_USART_WORD_LENGTH(USART_InitStruct->USART_WordLength));
   assert_param(IS_USART_STOPBITS(USART_InitStruct->USART_StopBits));
   assert_param(IS_USART_PARITY(USART_InitStruct->USART_Parity));
   assert_param(IS_USART_MODE(USART_InitStruct->USART_Mode));
   assert_param(IS_USART_HARDWARE_FLOW_CONTROL(USART_InitStruct->USART_HardwareFlowControl));
-  
+  */
   /* Disable USART */
   USARTx->CR1 &= (uint32_t)~((uint32_t)USART_CR1_UE);
   
@@ -291,11 +291,11 @@ void USART_Init(USART_TypeDef* USARTx, USART_InitTypeDef* USART_InitStruct)
   
   /*---------------------------- USART BRR Configuration -----------------------*/
   /* Configure the USART Baud Rate -------------------------------------------*/
-  RCC_GetClocksFreq(&RCC_ClocksStatus);
+  //RCC_GetClocksFreq(&RCC_ClocksStatus); // Tahle funkce zjebe program po provedeni Jump
   
   if (USARTx == USART1)
   {
-    apbclock = RCC_ClocksStatus.USART1CLK_Frequency;
+    apbclock = 48000000;	//RCC_ClocksStatus.USART1CLK_Frequency;
   }
   else if (USARTx == USART2)
   {
