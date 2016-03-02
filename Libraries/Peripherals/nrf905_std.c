@@ -290,6 +290,7 @@ void NRF905_RxPacket(SPI_TypeDef* SPIx, uint8_t *RxBuffer, uint32_t *len){
 	uint8_t cmd = 0;
 	uint32_t msglen = 0;
 	uint8_t i = 0;
+	uint8_t* p;
 
 	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce set
 	GPIO_WriteBit(GPIOA, GPIO_Pin_4, Bit_RESET); // ss reset
@@ -304,7 +305,7 @@ void NRF905_RxPacket(SPI_TypeDef* SPIx, uint8_t *RxBuffer, uint32_t *len){
 	}
 
 	// zjistí délku přijatého bufferu bez strlen
-	for (uint8_t* p = RxBuffer; *p; ++p) msglen++;
+	for (p = RxBuffer; *p; ++p) msglen++;
     //msglen = strlen((char *)RxBuffer);
     *len = msglen;
 
