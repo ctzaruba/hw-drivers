@@ -178,6 +178,7 @@ void Clock_EnableUsart(UART_HandleTypeDef *huart){
 	#endif
 }
 
+#ifdef HAL_SPI_MODULE_ENABLED
 void Clock_EnableSPI(SPI_HandleTypeDef *hspi){
 
 	#ifdef SPI1
@@ -229,3 +230,4 @@ void Clock_EnableSPI(SPI_HandleTypeDef *hspi){
 	#endif
 
 }
+#endif

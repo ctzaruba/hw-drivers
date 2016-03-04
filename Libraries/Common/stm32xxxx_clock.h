@@ -22,8 +22,10 @@ void Clock_EnablePort(GPIO_TypeDef *PORTx);
 // zapnutí hodin pro U(S)ART
 void Clock_EnableUsart(UART_HandleTypeDef *huart);
 
+#ifdef HAL_SPI_MODULE_ENABLED
 // zapnutí hodin pro SPI
 void Clock_EnableSPI(SPI_HandleTypeDef *hspi);
+#endif
               
 #ifdef __cplusplus
 }
