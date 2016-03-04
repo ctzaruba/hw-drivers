@@ -25,49 +25,47 @@ typedef enum
   RED2 = 3
 }Led_TypeDef;
 
-// LEDKY
-#define LEDn                             4
+// pocet LED
+#define LEDn						4
 
-#define GREEN1_PIN                         GPIO_PIN_4
-#define GREEN1_GPIO_PORT                   GPIOA
-#define GREEN1_GPIO_CLK_ENABLE()           __GPIOA_CLK_ENABLE()
-#define GREEN1_GPIO_CLK_DISABLE()          __GPIOA_CLK_DISABLE()
+#define GREEN1_PIN					GPIO_PIN_4
+#define GREEN1_GPIO_PORT			GPIOA
+#define GREEN1_GPIO_CLK_ENABLE()	__GPIOA_CLK_ENABLE()
+#define GREEN1_GPIO_CLK_DISABLE()	__GPIOA_CLK_DISABLE()
     
-    
-#define GREEN2_PIN                         GPIO_PIN_5
-#define GREEN2_GPIO_PORT                   GPIOA
-#define GREEN2_GPIO_CLK_ENABLE()           __GPIOA_CLK_ENABLE()
-#define GREEN2_GPIO_CLK_DISABLE()          __GPIOA_CLK_DISABLE()
+#define GREEN2_PIN					GPIO_PIN_5
+#define GREEN2_GPIO_PORT			GPIOA
+#define GREEN2_GPIO_CLK_ENABLE()	__GPIOA_CLK_ENABLE()
+#define GREEN2_GPIO_CLK_DISABLE()	__GPIOA_CLK_DISABLE()
   
-#define RED1_PIN                         GPIO_PIN_6
-#define RED1_GPIO_PORT                   GPIOA
-#define RED1_GPIO_CLK_ENABLE()           __GPIOA_CLK_ENABLE()
-#define RED1_GPIO_CLK_DISABLE()          __GPIOA_CLK_DISABLE()
+#define RED1_PIN					GPIO_PIN_6
+#define RED1_GPIO_PORT				GPIOA
+#define RED1_GPIO_CLK_ENABLE()		__GPIOA_CLK_ENABLE()
+#define RED1_GPIO_CLK_DISABLE()		__GPIOA_CLK_DISABLE()
   
-#define RED2_PIN                         GPIO_PIN_7
-#define RED2_GPIO_PORT                   GPIOA
-#define RED2_GPIO_CLK_ENABLE()           __GPIOA_CLK_ENABLE()
-#define RED2_GPIO_CLK_DISABLE()          __GPIOA_CLK_DISABLE()
+#define RED2_PIN					GPIO_PIN_7
+#define RED2_GPIO_PORT				GPIOA
+#define RED2_GPIO_CLK_ENABLE()		__GPIOA_CLK_ENABLE()
+#define RED2_GPIO_CLK_DISABLE()		__GPIOA_CLK_DISABLE()
 
+#define LEDx_GPIO_CLK_ENABLE(__INDEX__) do{ \
+	if((__INDEX__) == 0) GREEN1_GPIO_CLK_ENABLE(); else \
+	if((__INDEX__) == 1) GREEN2_GPIO_CLK_ENABLE(); else \
+    if((__INDEX__) == 2) RED1_GPIO_CLK_ENABLE(); else \
+    if((__INDEX__) == 3) RED2_GPIO_CLK_ENABLE();\
+} while(0);
 
-// LED
-    
-#define LEDx_GPIO_CLK_ENABLE(__INDEX__)   do{if((__INDEX__) == 0) GREEN1_GPIO_CLK_ENABLE(); else \
-                                           if((__INDEX__) == 1) GREEN2_GPIO_CLK_ENABLE(); else \
-                                           if((__INDEX__) == 2) RED1_GPIO_CLK_ENABLE(); else \
-                                           if((__INDEX__) == 3) RED2_GPIO_CLK_ENABLE();\
-										  } while(0);
+#define LEDx_GPIO_CLK_DISABLE(__INDEX__) do{ \
+	if((__INDEX__) == 0) GREEN1_GPIO_CLK_DISABLE(); else \
+    if((__INDEX__) == 1) GREEN2_GPIO_CLK_DISABLE(); else \
+    if((__INDEX__) == 2) RED1_GPIO_CLK_DISABLE(); else \
+    if((__INDEX__) == 3) RED2_GPIO_CLK_DISABLE();\
+} while(0);
 
-#define LEDx_GPIO_CLK_DISABLE(__INDEX__)  do{if((__INDEX__) == 0) GREEN1_GPIO_CLK_DISABLE(); else \
-                                           if((__INDEX__) == 1) GREEN2_GPIO_CLK_DISABLE(); else \
-                                           if((__INDEX__) == 2) RED1_GPIO_CLK_DISABLE(); else \
-                                           if((__INDEX__) == 3) RED2_GPIO_CLK_DISABLE();\
-										  } while(0);           
-
-void             BSP_LED_Init(Led_TypeDef Led);
-void             BSP_LED_On(Led_TypeDef Led);
-void             BSP_LED_Off(Led_TypeDef Led);
-void             BSP_LED_Toggle(Led_TypeDef Led);
+void BSP_LED_Init(Led_TypeDef Led);
+void BSP_LED_On(Led_TypeDef Led);
+void BSP_LED_Off(Led_TypeDef Led);
+void BSP_LED_Toggle(Led_TypeDef Led);
 
 #ifdef __cplusplus
 }
