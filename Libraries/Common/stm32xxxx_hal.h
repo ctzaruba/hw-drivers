@@ -34,7 +34,9 @@
 #include "stm32f0xx_hal.h"
 #endif
 
-
+#if defined(STM32F070x6)
+#include "stm32f0xx_hal.h"
+#endif
               
 #ifdef __cplusplus
 }
