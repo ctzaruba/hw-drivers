@@ -63,22 +63,6 @@ void NRF905_SetRx(SPI_TypeDef* SPIx);
 void NRF905_TxPacket(SPI_TypeDef* SPIx, uint8_t *TxBuffer, uint32_t len);
 void NRF905_RxPacket(SPI_TypeDef* SPIx, uint8_t *RxBuffer, uint32_t *len);
 
-void NRF905_Config_GetChno(SPI_TypeDef* SPIx, uint32_t *chno);
-void NRF905_Config_GetAutoRetran(SPI_TypeDef* SPIx, uint8_t *autoRetran);
-void NRF905_Config_GetRxRedPwr(SPI_TypeDef* SPIx, uint8_t *rxRedPwr);
-void NRF905_Config_GetPaPwr(SPI_TypeDef* SPIx, uint8_t *paPwr);
-void NRF905_Config_GetHfreqPll(SPI_TypeDef* SPIx, uint8_t *hfreqPll);
-void NRF905_Config_GetTxAfw(SPI_TypeDef* SPIx, uint8_t *txAfw);
-void NRF905_Config_GetRxAfw(SPI_TypeDef* SPIx, uint8_t *rxAfw);
-void NRF905_Config_GetRxPw(SPI_TypeDef* SPIx, uint8_t *rxPw);
-void NRF905_Config_GetTxPw(SPI_TypeDef* SPIx, uint8_t *txPw);
-void NRF905_Config_GetRxAddress(SPI_TypeDef* SPIx, uint32_t *rxAddress);
-void NRF905_Config_GetCrcMode(SPI_TypeDef* SPIx, uint8_t *crcMode);
-void NRF905_Config_GetCrcEn(SPI_TypeDef* SPIx, uint8_t *crcEn);
-void NRF905_Config_GetXof(SPI_TypeDef* SPIx, uint8_t *xof);
-void NRF905_Config_GetUpClkEn(SPI_TypeDef* SPIx, uint8_t *upClkEn);
-
-void NRF905_Config_GetUpClkFreq(SPI_TypeDef* SPIx, uint8_t *upClkFreq);
 void NRF905_Start();
 void NRF905_Stop();
 uint8_t SPI1_Send(uint8_t data);
