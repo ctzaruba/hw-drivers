@@ -78,21 +78,53 @@ void NRF905_WriteConfiguration(SPI_HandleTypeDef *hspi, uint8_t *configuration);
 void NRF905_ReadConfiguration(SPI_HandleTypeDef *hspi, uint8_t *configuration);
 
 // vytažení některých parametrů
-void NRF905_Config_GetChno(SPI_HandleTypeDef *hspi, uint32_t *chno);
+void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno);
+void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint8_t chno);
+
+void NRF905_Config_GetFreqBand(SPI_HandleTypeDef *hspi, uint8_t *band);
+void NRF905_Config_SetFreqBand(SPI_HandleTypeDef *hspi, uint8_t band);
+
 void NRF905_Config_GetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t *autoRetran);
+void NRF905_Config_SetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t autoRetran);
+
 void NRF905_Config_GetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t *rxRedPwr);
+void NRF905_Config_SetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t rxRedPwr);
+
 void NRF905_Config_GetPaPwr(SPI_HandleTypeDef *hspi, uint8_t *paPwr);
+void NRF905_Config_SetPaPwr(SPI_HandleTypeDef *hspi, uint8_t paPwr);
+
 void NRF905_Config_GetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t *hfreqPll);
+void NRF905_Config_SetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t hfreqPll);
+
 void NRF905_Config_GetTxAfw(SPI_HandleTypeDef *hspi, uint8_t *txAfw);
+void NRF905_Config_SetTxAfw(SPI_HandleTypeDef *hspi, uint8_t txAfw);
+
 void NRF905_Config_GetRxAfw(SPI_HandleTypeDef *hspi, uint8_t *rxAfw);
+void NRF905_Config_SetRxAfw(SPI_HandleTypeDef *hspi, uint8_t rxAfw);
+
 void NRF905_Config_GetRxPw(SPI_HandleTypeDef *hspi, uint8_t *rxPw);
+void NRF905_Config_SetRxPw(SPI_HandleTypeDef *hspi, uint8_t rxPw);
+
 void NRF905_Config_GetTxPw(SPI_HandleTypeDef *hspi, uint8_t *txPw);
+void NRF905_Config_SetTxPw(SPI_HandleTypeDef *hspi, uint8_t txPw);
+
 void NRF905_Config_GetRxAddress(SPI_HandleTypeDef *hspi, uint32_t *rxAddress);
+void NRF905_Config_SetRxAddress(SPI_HandleTypeDef *hspi, uint32_t rxAddress);
+
 void NRF905_Config_GetCrcMode(SPI_HandleTypeDef *hspi, uint8_t *crcMode);
+void NRF905_Config_SetCrcMode(SPI_HandleTypeDef *hspi, uint8_t crcMode);
+
 void NRF905_Config_GetCrcEn(SPI_HandleTypeDef *hspi, uint8_t *crcEn);
+void NRF905_Config_SetCrcEn(SPI_HandleTypeDef *hspi, uint8_t crcEn);
+
 void NRF905_Config_GetXof(SPI_HandleTypeDef *hspi, uint8_t *xof);
+void NRF905_Config_SetXof(SPI_HandleTypeDef *hspi, uint8_t xof);
+
 void NRF905_Config_GetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t *upClkEn);
+void NRF905_Config_SetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t upClkEn);
+
 void NRF905_Config_GetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t *upClkFreq);
+void NRF905_Config_SetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t upClkFreq);
 
 // přepnutí do režimu TX nebo RX
 void NRF905_SetTx(SPI_HandleTypeDef *hspi);

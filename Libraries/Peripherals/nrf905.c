@@ -26,7 +26,7 @@ struct NRF905_PinsStruct pinstruct;
 
 __IO uint8_t wirelessRunning = 0;
 
-uint8_t NRF905_config[10] = {
+uint8_t NRF905_DefaultConfig[10] = {
 	0x6C,
 	0x0C,
 	0x44,
@@ -287,9 +287,9 @@ void NRF905_Init(SPI_HandleTypeDef *hspi) {
 	// z nějakého důvodu se to tam napoprvé nepodaří občas správně zapsat (posune se to o bit), proto je vhodné to tam sypat dvakrát
 	// TODO: vyřešit to
 	HAL_Delay(3);
-	NRF905_WriteConfiguration(hspi, NRF905_config);
+	NRF905_WriteConfiguration(hspi, NRF905_DefaultConfig);
 	HAL_Delay(3);
-	NRF905_WriteConfiguration(hspi, NRF905_config);
+	NRF905_WriteConfiguration(hspi, NRF905_DefaultConfig);
 	HAL_Delay(3); // TODO: asi by to měly být 3ms
 }
 
@@ -346,10 +346,10 @@ void NRF905_TxPacket(SPI_HandleTypeDef *hspi, uint8_t *TxBuffer, uint32_t len){
 	uint8_t zeroBuffer[40];
 	uint8_t cmd;
 
-    txAddress[0] = NRF905_config[8];
-    txAddress[1] = NRF905_config[7];
-    txAddress[2] = NRF905_config[6];
-    txAddress[3] = NRF905_config[5];
+    txAddress[0] = NRF905_DefaultConfig[8];
+    txAddress[1] = NRF905_DefaultConfig[7];
+    txAddress[2] = NRF905_DefaultConfig[6];
+    txAddress[3] = NRF905_DefaultConfig[5];
 
 	// Write payload command and data
 	cmd=NRF905_WTP;
@@ -395,140 +395,435 @@ void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
     HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_SET);	// TRX_CE high
 }
 
-void NRF905_Config_GetChno(SPI_HandleTypeDef *hspi, uint32_t *chno){
-	uint32_t tmp = 0;
+void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
 
-    tmp = NRF905_config[1]&0x01;
-    tmp <<= 8 ;
-    tmp |= NRF905_config[0];
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp |= NRF905_TempConfig[0];
 
     *chno = tmp;
 }
 
+void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint8_t chno){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	NRF905_TempConfig[0] = chno;
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
+void NRF905_Config_GetFreqBand(SPI_HandleTypeDef *hspi, uint8_t *band){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z cipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[1]&0x01;
+
+    *band = tmp;
+}
+
+void NRF905_Config_SetFreqBand(SPI_HandleTypeDef *hspi, uint8_t band){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z cipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// vytáhne z band jenom nejnižší bit
+    tmp = band&0x01;
+
+    // vynuluje nejnižší bit
+    NRF905_TempConfig[1] &= 0xFE;
+
+    // nastaví nový nejnižší bit
+    NRF905_TempConfig[1] |= tmp;
+
+    // zapise konfiguraci fyzicky do chipu
+    NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
 void NRF905_Config_GetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t *autoRetran){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-	tmp = NRF905_config[1]&0x20;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	tmp = NRF905_TempConfig[1]&0x20;
     tmp >>= 5;
     *autoRetran = tmp;
 }
 
+void NRF905_Config_SetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t autoRetran){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+}
+
 void NRF905_Config_GetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t *rxRedPwr){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[1]&0x10;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[1]&0x10;
     tmp >>= 4;
 
 	*rxRedPwr = tmp;
 }
 
+void NRF905_Config_SetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t rxRedPwr){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+}
+
 void NRF905_Config_GetPaPwr(SPI_HandleTypeDef *hspi, uint8_t *paPwr){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[1]&0x0C;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[1]&0x0C;
     tmp >>= 2;
 
     *paPwr = tmp;
 }
 
+void NRF905_Config_SetPaPwr(SPI_HandleTypeDef *hspi, uint8_t paPwr){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+}
+
 void NRF905_Config_GetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t *hfreqPll){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[1]&0x02;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[1]&0x02;
     tmp >>= 1;
 
 	*hfreqPll = tmp;
 }
 
+void NRF905_Config_SetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t hfreqPll){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+}
+
 void NRF905_Config_GetTxAfw(SPI_HandleTypeDef *hspi, uint8_t *txAfw){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = (NRF905_config[2]&0x70);
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = (NRF905_TempConfig[2]&0x70);
     tmp >>= 4;
 
     *txAfw = tmp;
 }
 
+void NRF905_Config_SetTxAfw(SPI_HandleTypeDef *hspi, uint8_t txAfw){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+}
+
 void NRF905_Config_GetRxAfw(SPI_HandleTypeDef *hspi, uint8_t *rxAfw){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = (NRF905_config[2]&0x07);
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = (NRF905_TempConfig[2]&0x07);
 
     *rxAfw = tmp;
 }
 
+void NRF905_Config_SetRxAfw(SPI_HandleTypeDef *hspi, uint8_t rxAfw){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
 void NRF905_Config_GetRxPw(SPI_HandleTypeDef *hspi, uint8_t *rxPw){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = (NRF905_config[3]&0x3F);
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = (NRF905_TempConfig[3]&0x3F);
 
 	*rxPw = tmp;
 }
 
+void NRF905_Config_SetRxPw(SPI_HandleTypeDef *hspi, uint8_t rxPw){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
 void NRF905_Config_GetTxPw(SPI_HandleTypeDef *hspi, uint8_t *txPw){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = (NRF905_config[4]&0x3F);
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = (NRF905_TempConfig[4]&0x3F);
 
     *txPw = tmp;
 }
 
+void NRF905_Config_SetTxPw(SPI_HandleTypeDef *hspi, uint8_t txPw){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+}
+
 void NRF905_Config_GetRxAddress(SPI_HandleTypeDef *hspi, uint32_t *rxAddress){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[8];
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[8];
     tmp <<= 8 ;
-    tmp |= NRF905_config[7];
+    tmp |= NRF905_TempConfig[7];
     tmp <<= 8 ;
-    tmp |= NRF905_config[6];
+    tmp |= NRF905_TempConfig[6];
     tmp <<= 8 ;
-    tmp |= NRF905_config[5];
+    tmp |= NRF905_TempConfig[5];
 
     *rxAddress = tmp;
 }
 
+void NRF905_Config_SetRxAddress(SPI_HandleTypeDef *hspi, uint32_t rxAddress){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
 void NRF905_Config_GetCrcMode(SPI_HandleTypeDef *hspi, uint8_t *crcMode){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[9]&0x80;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[9]&0x80;
     tmp >>= 7;
 
     *crcMode = tmp;
 }
 
+void NRF905_Config_SetCrcMode(SPI_HandleTypeDef *hspi, uint8_t crcMode){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
 void NRF905_Config_GetCrcEn(SPI_HandleTypeDef *hspi, uint8_t *crcEn){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[9]&0x40;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[9]&0x40;
     tmp >>= 6;
 
     *crcEn = tmp;
 }
 
+void NRF905_Config_SetCrcEn(SPI_HandleTypeDef *hspi, uint8_t crcEn){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
 void NRF905_Config_GetXof(SPI_HandleTypeDef *hspi, uint8_t *xof){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[9]&0x38;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[9]&0x38;
     tmp >>= 3;
 
     *xof = tmp;
 }
 
+void NRF905_Config_SetXof(SPI_HandleTypeDef *hspi, uint8_t xof){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
 void NRF905_Config_GetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t *upClkEn){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[9]&0x04;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[9]&0x04;
     tmp >>= 2;
 
     *upClkEn = tmp;
 }
 
+void NRF905_Config_SetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t upClkEn){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
+}
+
 void NRF905_Config_GetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t *upClkFreq){
+	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
 
-    tmp = NRF905_config[9]&0x03;
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+    tmp = NRF905_TempConfig[9]&0x03;
 
     *upClkFreq = tmp;
+}
+
+void NRF905_Config_SetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t upClkFreq){
+	uint8_t NRF905_TempConfig[10];
+	uint8_t tmp = 0;
+
+	// precte konfiguraci fyzicky z chipu
+	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
+
+	// todo: implementovat
+
+	// zapise konfiguraci fyzicky do chipu
+	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
+
 }
 
 void NRF905_SetDRInterrupt(IRQn_Type IRQn, uint32_t PreemptPriority, uint32_t SubPriority){
