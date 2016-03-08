@@ -9,8 +9,6 @@
 
 #include "stm32xxxx_hal.h"
 #include "stm32xxxx_clock.h"
-#include <stdio.h>
-#include <string.h>
 
 /*
  * Tady si uživatel specifikuje nastavení jednotlivých U(S)ARTů, velikost bufferů etc.

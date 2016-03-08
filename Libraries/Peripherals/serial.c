@@ -487,8 +487,7 @@ Serial_StatusTypeDef Serial_SendMessage(UART_HandleTypeDef *huart, char *msg, ui
 	if(serialTxBusy[serialIndex]!=SET){
 		serialTxBusy[serialIndex] = SET;
 
-		// TODO: odstranit strlen
-		HAL_UART_Transmit_IT(huart, (uint8_t*)msg, strlen(msg));
+		HAL_UART_Transmit_IT(huart, (uint8_t*)msg, len);
 
 		return SERIAL_OK;
 
