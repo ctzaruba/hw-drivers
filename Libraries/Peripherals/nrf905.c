@@ -378,6 +378,7 @@ void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
 
 	uint8_t zeroBuffer[40];
 	uint8_t cmd;
+	uint8_t i = 0;
 
 	uint32_t msglen = 0;
 
@@ -386,9 +387,18 @@ void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
 
     cmd=NRF905_RRP;
     HAL_SPI_TransmitReceive(hspi, &cmd, (uint8_t *)zeroBuffer, 1, 50);
-    HAL_SPI_TransmitReceive(hspi, (uint8_t *)zeroBuffer, (uint8_t *)RxBuffer, 32, 100);
 
-    msglen = strlen((char *)RxBuffer);
+    // vyclockava data ven, dokud pin DataReady nespadne do nuly, maximalne vsak 32 znaku
+    for(i=0; i<32; i++){
+    	HAL_SPI_TransmitReceive(hspi, (uint8_t *)zeroBuffer, &RxBuffer[i], 1, 100);
+    	msglen++;
+    	if(HAL_GPIO_ReadPin(pinstruct.portDR, pinstruct.pinDR) ==  GPIO_PIN_RESET){
+    		break;
+    	}
+    }
+
+
+
     *len = msglen;
 
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_SET);		// SS high
