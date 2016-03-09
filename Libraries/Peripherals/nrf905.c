@@ -245,7 +245,7 @@ void NRF905_Pin_InitTRXCE(GPIO_TypeDef* GPIO_PortTRXCE, uint16_t GPIO_PinTRXCE){
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portTRXCE, &GPIO_InitStruct);
 	// TRX_CE in standby
-	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET); // default HIGH
+	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_SET); // default HIGH
 
 }
 
