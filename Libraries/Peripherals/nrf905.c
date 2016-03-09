@@ -222,7 +222,7 @@ void NRF905_Pin_InitPWR(GPIO_TypeDef* GPIO_PortPWR, uint16_t GPIO_PinPWR){
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portPWR, &GPIO_InitStruct);
 	// Enable PWR
-	//HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_SET); // default HIGH
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_SET); // default HIGH
 
 }
 
@@ -245,7 +245,7 @@ void NRF905_Pin_InitTRXCE(GPIO_TypeDef* GPIO_PortTRXCE, uint16_t GPIO_PinTRXCE){
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portTRXCE, &GPIO_InitStruct);
 	// TRX_CE in standby
-	//HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET); // toto by mělo byt OK
+	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET); // default HIGH
 
 }
 
@@ -264,12 +264,11 @@ void NRF905_Pin_InitTXEN(GPIO_TypeDef* GPIO_PortTXEN, uint16_t GPIO_PinTXEN){
 	// TX_EN as output
 	GPIO_InitStruct.Pin = pinstruct.pinTXEN;
 	GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-	GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+	GPIO_InitStruct.Pull = GPIO_PULLUP;
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portTXEN, &GPIO_InitStruct);
 	// set radio in Rx mode
-	//HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_SET); // toto by mělo byt OK
-
+	HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_RESET); // default low
 
 }
 
@@ -282,11 +281,6 @@ void NRF905_Pin_InitTXEN(GPIO_TypeDef* GPIO_PortTXEN, uint16_t GPIO_PinTXEN){
  *********************************************************/
 
 void NRF905_Init(SPI_HandleTypeDef *hspi) {
-
-	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET); // toto by mělo byt OK
-	HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_SET); // toto by mělo byt OK
-	HAL_Delay(1);
-	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_SET); // default HIGH
 
 	wirelessRunning = 1;
 
@@ -326,7 +320,7 @@ void NRF905_SetTx(SPI_HandleTypeDef *hspi){
 		NRF905_status = NRF905_TX;
 
 		HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_SET);		// TXEN high
-		//HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET);	// TRX_CE low
+		HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET);	// TRX_CE low
 
 		// delay for mode change(>=650us)
 		HAL_Delay(1);
@@ -339,9 +333,8 @@ void NRF905_SetRx(SPI_HandleTypeDef *hspi)
 
 		NRF905_status = NRF905_RX;
 
-		HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_RESET);	// TXEN low
-		//HAL_Delay(1);
 		HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_SET);	// TRX_CE high
+		HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_RESET);	// TXEN low
 
 		// delay for mode change(>=650us)
 		HAL_Delay(1);
@@ -375,7 +368,7 @@ void NRF905_TxPacket(SPI_HandleTypeDef *hspi, uint8_t *TxBuffer, uint32_t len){
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_SET); // SS high
 
 	// Set TRX_CE high, start Tx data transmission, CE pulse
-	//HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_SET);	// TXEN high
+	HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_SET);	// TXEN high
 	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_SET);	// TRX_CE
 	HAL_Delay(1); // TODO: stačí 10 mikrosekund puls (pg. 17, flowchart ShockBurst transmit of nRF905)
 	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET);	// TRX_CE
@@ -389,7 +382,7 @@ void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
 
 	uint32_t msglen = 0;
 
-	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET);	// TRX_CE low
+	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_SET);	// TRX_CE low
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_RESET); // SS low
 
     cmd=NRF905_RRP;
@@ -404,11 +397,12 @@ void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
     	}
     }
 
+
+
     *len = msglen;
 
-   // HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET);	// TRX_CE high
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_SET);		// SS high
-
+    HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_SET);	// TRX_CE high
 }
 
 void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno){
