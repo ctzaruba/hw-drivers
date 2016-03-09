@@ -78,7 +78,7 @@ void NRF905_SPI_Init(void){
 	GPIO_SetBits(GPIOA, GPIO_Pin_4);
 
 	SPI_I2S_DeInit(SPI1);
-	SPI_InitTypeDefStruct.SPI_BaudRatePrescaler = SPI_BaudRatePrescaler_2;
+	SPI_InitTypeDefStruct.SPI_BaudRatePrescaler = SPI_BaudRatePrescaler_16;
 	SPI_InitTypeDefStruct.SPI_Direction = SPI_Direction_2Lines_FullDuplex;
 
 	SPI_InitTypeDefStruct.SPI_CPHA = SPI_CPHA_1Edge;
@@ -132,16 +132,30 @@ void NRF905_Pins_Init(){
 	//GPIO_SetBits(GPIOA, GPIO_Pin_4);
 
 	// common settings pro ostatni
-	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_11 | GPIO_Pin_12 | GPIO_Pin_15; // PWR, CE, TXEN
+	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_11 | GPIO_Pin_12; // PWR, CE
 	GPIO_InitStruct.GPIO_PuPd = GPIO_PuPd_UP;
 	GPIO_InitStruct.GPIO_Speed = GPIO_Speed_50MHz;
 	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_OUT;
 	GPIO_InitStruct.GPIO_OType = GPIO_OType_PP;
 	GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-	GPIO_WriteBit(GPIOA, GPIO_Pin_11, Bit_SET); // pwr
+	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_15; // TXEN
+	GPIO_InitStruct.GPIO_PuPd = GPIO_PuPd_DOWN;
+	GPIO_InitStruct.GPIO_Speed = GPIO_Speed_50MHz;
+	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_OUT;
+	GPIO_InitStruct.GPIO_OType = GPIO_OType_PP;
+	GPIO_Init(GPIOA, &GPIO_InitStruct);
+
 	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // ce
-	GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_RESET); // txen
+	GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_SET); // txen
+	//Std_Delay(1);
+
+	int i = 0;
+	for(i=0; i<1000; i++){
+		//j++;
+	}
+
+	GPIO_WriteBit(GPIOA, GPIO_Pin_11, Bit_SET); // pwr
 
 	/*
 	 * Interrupt DR PA8
@@ -227,7 +241,7 @@ void NRF905_SetTx(SPI_TypeDef* SPIx){
 
 		NRF905_status = NRF905_TX;
 		GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_SET); // txen high
-		GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // trxce
+		//GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // trxce
 
 		// delay for mode change(>=650us)
 		STD_Delay(1);
@@ -239,8 +253,9 @@ void NRF905_SetRx(SPI_TypeDef* SPIx) {
 
 		NRF905_status = NRF905_RX;
 
-		GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce high
 		GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_RESET); // txen low
+		GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce high
+
 
 		// delay for mode change(>=650us)
 		STD_Delay(1);
@@ -279,7 +294,7 @@ void NRF905_TxPacket(SPI_TypeDef* SPIx, uint8_t *TxBuffer, uint32_t len){
 
 
 	// Set TRX_CE high, start Tx data transmission, CE pulse
-	GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_SET); // txen set
+	//GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_SET); // txen set
 	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // ce set
 	STD_Delay(1); // TODO: stačí 10 mikrosekund puls (pg. 17, flowchart ShockBurst transmit of nRF905)
 	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // ce reset
@@ -292,7 +307,8 @@ void NRF905_RxPacket(SPI_TypeDef* SPIx, uint8_t *RxBuffer, uint32_t *len){
 	uint8_t i = 0;
 	uint8_t* p;
 
-	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce set
+	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // trxce set
+	//GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce set
 	GPIO_WriteBit(GPIOA, GPIO_Pin_4, Bit_RESET); // ss reset
 
 	// zapíše command ke čtení
@@ -300,7 +316,7 @@ void NRF905_RxPacket(SPI_TypeDef* SPIx, uint8_t *RxBuffer, uint32_t *len){
 	SPI1_Send(cmd);
 
 	// prečte 32b dat
-	for(i=0; i<10; i++){
+	for(i=0; i<32; i++){
 		RxBuffer[i]= SPI1_Send(0);
 	}
 
@@ -310,7 +326,7 @@ void NRF905_RxPacket(SPI_TypeDef* SPIx, uint8_t *RxBuffer, uint32_t *len){
     *len = msglen;
 
     GPIO_WriteBit(GPIOA, GPIO_Pin_4, Bit_SET); // ss set
-    GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce set
+
 }
 
 void NRF905_Start(){
