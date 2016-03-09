@@ -276,9 +276,21 @@ void NRF905_TxPacket(SPI_TypeDef* SPIx, uint8_t *TxBuffer, uint32_t len){
 	cmd = NRF905_WTP;
 	GPIO_ResetBits(GPIOA, GPIO_Pin_4); // ss low
 	SPI1_Send(cmd);
-	for(i=0; i<32; i++){
+
+
+	// Maximalni delka
+	if(len > 32){
+		len = 32;
+	}
+	// Odeslu data
+	for(i = 0; i < len; i++){
 		SPI1_Send(TxBuffer[i]);
 	}
+	// Odeslu nuly do doplneni packetu
+	for(; i < 32; i++){
+		SPI1_Send(0);
+	}
+
 	GPIO_SetBits(GPIOA, GPIO_Pin_4); // ss high
 	STD_Delay(1); // TODO: asi to tu nemusí být, ale přijímač to bez toho asi nestihne přijmout
 
