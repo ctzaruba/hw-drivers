@@ -264,7 +264,7 @@ void NRF905_Pin_InitTXEN(GPIO_TypeDef* GPIO_PortTXEN, uint16_t GPIO_PinTXEN){
 	// TX_EN as output
 	GPIO_InitStruct.Pin = pinstruct.pinTXEN;
 	GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-	GPIO_InitStruct.Pull = GPIO_PULLUP;
+	GPIO_InitStruct.Pull = GPIO_PULLDOWN;
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portTXEN, &GPIO_InitStruct);
 	// set radio in Rx mode
