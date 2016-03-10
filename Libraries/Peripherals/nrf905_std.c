@@ -127,21 +127,13 @@ void NRF905_Pins_Init(){
 	//GPIO_InitStruct.GPIO_OType = GPIO_OType_OD;
 	GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-
-	// ss high
-	//GPIO_SetBits(GPIOA, GPIO_Pin_4);
-
 	// common settings pro ostatni
 	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_11 | GPIO_Pin_12 | GPIO_Pin_15; // PWR, CE, TXEN
-	GPIO_InitStruct.GPIO_PuPd = GPIO_PuPd_UP;
+	GPIO_InitStruct.GPIO_PuPd = GPIO_PuPd_DOWN;
 	GPIO_InitStruct.GPIO_Speed = GPIO_Speed_50MHz;
 	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_OUT;
 	GPIO_InitStruct.GPIO_OType = GPIO_OType_PP;
 	GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-	GPIO_WriteBit(GPIOA, GPIO_Pin_11, Bit_SET); // pwr
-	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // ce
-	GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_RESET); // txen
 
 	/*
 	 * Interrupt DR PA8
@@ -177,6 +169,17 @@ void NRF905_Pins_Init(){
 
 void NRF905_Init(SPI_TypeDef* SPIx) {
 
+	uint32_t len = 0;
+	uint8_t buffer[32];
+
+	NRF905_status = NRF905_SLEEP;
+
+	GPIO_WriteBit(GPIOA, GPIO_Pin_4, Bit_SET); // SS HIGH
+	GPIO_WriteBit(GPIOA, GPIO_Pin_11, Bit_SET); // PWR HIGH
+	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // CE LOW
+	GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_RESET); // TXEN LOW
+	STD_Delay(1);
+
 	wirelessRunning = 1;
 
 	// z nějakého důvodu se to tam napoprvé nepodaří občas správně zapsat (posune se to o bit), proto je vhodné to tam sypat dvakrát
@@ -186,6 +189,11 @@ void NRF905_Init(SPI_TypeDef* SPIx) {
 	STD_Delay(3);
 	NRF905_WriteConfiguration(SPIx, NRF905_config);
 	STD_Delay(3); // TODO: asi by to měly být 3ms
+
+	NRF905_SetRx(SPI1);
+	// vyčistí čip, pokud v sobě má nějaké nevyclockané data
+	// TODO: možná to není potřeba, ale nic se tím nezkazí
+	NRF905_RxPacket(SPI1, buffer, &len);
 }
 
 void NRF905_WriteConfiguration(SPI_TypeDef* SPIx, uint8_t *NRF905_config){
@@ -226,8 +234,8 @@ void NRF905_SetTx(SPI_TypeDef* SPIx){
 	if(NRF905_status!=NRF905_TX){
 
 		NRF905_status = NRF905_TX;
-		GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_SET); // txen high
-		GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // trxce
+		GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // TRX_CE LOW
+		GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_SET); // TXEN HIGH
 
 		// delay for mode change(>=650us)
 		STD_Delay(1);
@@ -239,8 +247,8 @@ void NRF905_SetRx(SPI_TypeDef* SPIx) {
 
 		NRF905_status = NRF905_RX;
 
-		GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce high
-		GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_RESET); // txen low
+		GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_RESET); // TXEN low
+		GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // TRX_CE high
 
 		// delay for mode change(>=650us)
 		STD_Delay(1);
@@ -261,7 +269,6 @@ void NRF905_TxPacket(SPI_TypeDef* SPIx, uint8_t *TxBuffer, uint32_t len){
 	cmd = NRF905_WTP;
 	GPIO_ResetBits(GPIOA, GPIO_Pin_4); // ss low
 	SPI1_Send(cmd);
-
 
 	// Kontrola velikosti packetu
 	if(len > 32){
@@ -291,7 +298,7 @@ void NRF905_TxPacket(SPI_TypeDef* SPIx, uint8_t *TxBuffer, uint32_t len){
 
 
 	// Set TRX_CE high, start Tx data transmission, CE pulse
-	GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_SET); // txen set
+	//GPIO_WriteBit(GPIOA, GPIO_Pin_15, Bit_SET); // txen set
 	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // ce set
 	STD_Delay(1); // TODO: stačí 10 mikrosekund puls (pg. 17, flowchart ShockBurst transmit of nRF905)
 	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // ce reset
@@ -304,7 +311,7 @@ void NRF905_RxPacket(SPI_TypeDef* SPIx, uint8_t *RxBuffer, uint32_t *len){
 	uint8_t i = 0;
 	uint8_t* p;
 
-	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce set
+	GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_RESET); // TRX_CE LOW
 	GPIO_WriteBit(GPIOA, GPIO_Pin_4, Bit_RESET); // ss reset
 
 	// zapíše command ke čtení
