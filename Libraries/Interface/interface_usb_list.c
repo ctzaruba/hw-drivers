@@ -202,21 +202,15 @@ static int8_t CDC_Receive_FS (uint8_t* Buf, uint32_t *Len)
   * @retval None
   */
 
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
-{
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 
-	BSP_LED_Toggle(GREEN1);
-
-	//uint8_t result = USBD_OK;
 	char msg[100];
-	//char* msg;
-	//uint8_t itfNum = 0;
+
 	uint32_t len = 0;
 
 	if(msgListGetFromItf(ITF_USB0, DIR_OUT, msg, &len)!=MSG_LIST_EMPTY){
 		USBD_CDC_SetTxBuffer(hUsbDevice_0, (uint8_t*)msg, len);
 		USBD_CDC_TransmitPacket(hUsbDevice_0);
-
 	}
 }
 
@@ -225,8 +219,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   * @param  None.
   * @retval None.
   */
-static void TIM_Config(void)
-{
+static void TIM_Config(void) {
 	uint32_t uwPrescalerValue = 0;
 	uwPrescalerValue = (uint32_t)((SystemCoreClock/2)/ 10000) - 1;
 
@@ -239,14 +232,11 @@ static void TIM_Config(void)
        + ClockDivision = 0
        + Counter direction = Up
   */
-  //timUSB.Init.Period = (CDC_POLLING_INTERVAL) - 1;
   timUSB.Init.Period = (CDC_POLLING_INTERVAL*10) - 1;
-  //timUSB.Init.Prescaler = 50; // default 84-1
   timUSB.Init.Prescaler = uwPrescalerValue; // default 84-1
 
   timUSB.Init.ClockDivision = 0;
   timUSB.Init.CounterMode = TIM_COUNTERMODE_UP;
-  //timUSB.Init.RepetitionCounter = 0; // přidáno
 
   if(HAL_TIM_Base_Init(&timUSB) != HAL_OK)
   {
@@ -256,7 +246,6 @@ static void TIM_Config(void)
   }
 
   TIMx_CLK_ENABLE();
-  HAL_NVIC_SetPriority(TIMx_IRQn, 5, 0);
+  HAL_NVIC_SetPriority(TIMx_IRQn, 0x01, 0);
   HAL_NVIC_EnableIRQ(TIMx_IRQn);
-
 }
