@@ -326,7 +326,7 @@ void NRF905_RxPacket(SPI_TypeDef* SPIx, uint8_t *RxBuffer, uint32_t *len){
 	// zjistí délku přijatého bufferu bez strlen
 	for (p = RxBuffer; *p; ++p) msglen++;
     //msglen = strlen((char *)RxBuffer);
-    *len = msglen;
+    *len = msglen; // FIXME VRACI PIKACOVINU (pri datech s binarni nulou, obdobny problem jako s pouzitim strlen)
 
     GPIO_WriteBit(GPIOA, GPIO_Pin_4, Bit_SET); // ss set
     GPIO_WriteBit(GPIOA, GPIO_Pin_12, Bit_SET); // trxce set
