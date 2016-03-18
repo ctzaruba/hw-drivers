@@ -30,6 +30,19 @@ MsgList_StatusTypeDef msgListAdd(uint8_t itfNum, MsgList_DirectionTypeDef dir, c
 	char 						*msgBufferPtr;
 	struct node_msg_struct		*tmpMsgPtr;
 
+	// do listu se vleze maximálně MSG_LIST_MAX_LENGTH prvků
+	// pokud jich tam chcu uložit víc, jsou zahazovány, aby se nezahltila paměť a nezabil procesor
+	// todo: dodělat to nějak pořádně, aby se např. zahazovaly staré prvky
+	if(dir==DIR_IN){
+		if(list_length(msgListIn)>MSG_LIST_MAX_LENGTH){
+			return MSG_LIST_ERROR;
+		}
+	} else if (dir==DIR_OUT){
+		if(list_length(msgListOut)>MSG_LIST_MAX_LENGTH){
+			return MSG_LIST_ERROR;
+		}
+	}
+
 	// alokuje v paměti místo pro uzel
 	tmpMsgPtr= (struct node_msg_struct *)malloc(sizeof(struct node_msg_struct));
 	//tmpMsgPtr= (struct node_msg_struct *)sbrk(sizeof(struct node_msg_struct));
