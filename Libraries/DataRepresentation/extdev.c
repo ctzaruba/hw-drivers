@@ -44,6 +44,27 @@ ExtDevList_TypeDef External_DevListAddDev(struct node_extdev_struct	device){
 	return EXTDEV_LIST_OK;
 }
 
+ExtDevList_TypeDef	External_DevListChangeDev(struct node_extdev_struct *device, uint32_t cnt){
+	struct node_extdev_struct		*tmpDev;
+	uint32_t tmpCnt = 0;
+
+	// zkontroluje, jestli už náhodou v seznamu takové zařízení není
+	for(tmpDev = list_head(extDevList);
+		tmpDev!=NULL;
+		tmpDev = list_item_next(tmpDev)){
+
+		if(tmpCnt == cnt){
+			memcpy(tmpDev, device, sizeof(struct node_extdev_struct));
+			return EXTDEV_LIST_OK;
+		}
+
+		tmpCnt++;
+
+	}
+
+	return EXTDEV_LIST_ERROR;
+}
+
 ExtDevList_TypeDef External_DevListGetDev(struct node_extdev_struct	*device, uint32_t cnt){
 
 	struct node_extdev_struct		*tmpDev;
