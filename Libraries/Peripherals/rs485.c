@@ -63,6 +63,11 @@ void RS485_HandleOutcommingMessage(UART_HandleTypeDef *huart){
 
 void RS485_HandleMessageError(UART_HandleTypeDef *huart){
 
+	//serialState==SERIAL_BUSY
+	uint8_t busIndex = 0;
+	Serial_GetPortNumber(huart, &busIndex);
+	HAL_GPIO_WritePin(serialDirPort[busIndex], serialDirPin[busIndex], GPIO_PIN_RESET);
+
 }
 
 RS485_StatusTypeDef RS485_SendMessage(UART_HandleTypeDef *huart, char *msg, uint32_t len){

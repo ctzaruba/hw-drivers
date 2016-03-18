@@ -473,6 +473,9 @@ void Serial_HandleMessageError(UART_HandleTypeDef *huart){
 		serialErrorCounter[serialIndex]++;
 	}
 
+	// TODO: toto by se mělo nějak ohlídat, jestli je to dobře
+	serialTxBusy[serialIndex] = RESET;
+
 	// při výskytu chyby se zařízení nezabije, ale přepne se zase do příjmu nového znaku
 	HAL_UART_Receive_IT(huart, &serialCharacter, 1);
 
