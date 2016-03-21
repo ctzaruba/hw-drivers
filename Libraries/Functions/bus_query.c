@@ -76,7 +76,36 @@ BusQueryTypeDef BusQuery(UART_HandleTypeDef *huart, char *query, uint32_t queryL
 
 	} else if (serialIndex==1){
 
-		// TODO: dopsat!!!!
+		startTime = (int32_t)HAL_GetTick();
+		while(1){
+
+			// dokud má příchozí list nějakou délku, tak se vyčítá
+			// je to proto, že když přijde víc odpovědí (i když by nemělo), veme se ta poslední
+			if(msgListLengthItf(ITF_BUS2, DIR_IN)){
+
+				status = msgListGetFromItf(ITF_BUS2, DIR_IN, precteno, &prectenoLen);
+				if(status ==  MSG_LIST_OK){
+					// pokud se aspoň jednou data načetly, tak jsou validní
+					validData = 1;
+				}
+
+			// až už délku nemá, while cyklus se ukončí a v responsebuffer a responseLen
+			// zůstanou poslední načtené data
+			// jsou dvě možnosti, buď data nejsou žádné, nebo jsou platné, to se rozlišuje níže
+			} else {
+				if(validData){
+					strcpy(response, precteno);
+					response[prectenoLen] = 0x00;
+					responseLen = prectenoLen;
+					return BUS_RESPONSE_OK;
+				}
+			}
+
+	        // pokud čekání na odpověď překročí nějaký timeout (definovaný v ms), funkce se ukončí
+	        if (abs((int32_t)HAL_GetTick() - startTime) >= req_timeout) {
+	            return BUS_RESPONSE_BUSY;
+	        }
+		}
 
 	}
 
