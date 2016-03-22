@@ -109,6 +109,6 @@ BusQueryTypeDef BusQuery(UART_HandleTypeDef *huart, char *query, uint32_t queryL
 
 	}
 
-	return BUS_RESPONSE_OK;
+	return BUS_RESPONSE_ERROR;
 }
 
