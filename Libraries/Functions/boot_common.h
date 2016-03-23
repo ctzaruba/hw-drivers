@@ -20,21 +20,24 @@
 #define BOOT_PCKT_SIZE_DATA 		(28)
 #define BOOT_PCKT_SIZE_ALL			(32)
 
-#define BOOT_UART_TIME_OUT			(8000)	// Timeout v ms
-#define BOOT_DBG_MSG
+#define BOOT_UART_TIME_OUT			(5000)	// Timeout v ms
+
+#define BOOT_REPEAT_THRESHOLD		((uint8_t)5)	// Kolikrat budu opakovat pokus o prenos
+
 
 #ifdef BOOT_DBG_MSG
 	#define BOOT_MSG_FLASH_ME			((uint8_t *)"FlashMe\n")
 	#define BOOT_MSG_ACK				((uint8_t *)"ACK\n")
 	#define BOOT_MSG_BAD_CRC			((uint8_t *)"NAK:CRC\n")
-	#define BOOT_MSG_UNKNOWN_PCKT		((uint8_t *)"NAK:UNKNOWN PCKT\n")
+	#define BOOT_MSG_UNKNOWN_PCKT		((uint8_t *)"NAK:UNKN PCKT\n")
 	#define BOOT_MSG_PCKT_NUM_ERR		((uint8_t *)"NAK:BAD PCKT NUM\n")
-	#define BOOT_MSG_TIMEOUT_LENGTH		((uint8_t *)"NAK:TO:BIN LENGTH\n")
+	#define BOOT_MSG_TIMEOUT_LENGTH		((uint8_t *)"NAK:TO:BIN LEN\n")
 	#define BOOT_MSG_TIMEOUT_DATA		((uint8_t *)"NAK:TO:BIN DATA\n")
-	#define BOOT_MSG_FLASH_WRITE_FAIL	((uint8_t *)"NAK:FLASH WRITE\n")
-	#define BOOT_MSG_FLASH_ERASE_FAIL	((uint8_t *)"NAK:FLASH ERASE\n")
-	#define BOOT_MSG_BUFF_OVERRUN		((uint8_t *)"NAK:BUFF OVERRUN\n")
+	#define BOOT_MSG_FLASH_WRITE_FAIL	((uint8_t *)"NAK:FLASH WR\n")
+	#define BOOT_MSG_FLASH_ERASE_FAIL	((uint8_t *)"NAK:FLASH ER\n")
+	#define BOOT_MSG_BUFF_OVERRUN		((uint8_t *)"NAK:BUFF\n")
 	#define BOOT_MSG_BIN_TOO_LARGE		((uint8_t *)"NAK:BIN TOO LARGE\n")
+	#define BOOT_MSG_BOOT_DONE			((uint8_t *)"BootDone\n")
 #else
 	#define BOOT_MSG_FLASH_ME			((uint8_t *)"FlashMe\n")
 	#define BOOT_MSG_ACK				((uint8_t *)"ACK\n")
@@ -48,6 +51,7 @@
 	#define BOOT_MSG_FLASH_ERASE_FAIL	BOOT_MSG_NAK
 	#define BOOT_MSG_BUFF_OVERRUN		BOOT_MSG_NAK
 	#define BOOT_MSG_BIN_TOO_LARGE		BOOT_MSG_NAK
+	#define BOOT_MSG_BOOT_DONE			((uint8_t *)"BootDone\n")
 #endif
 
 #define BOOT_PCK_ID_INFO			('i')
