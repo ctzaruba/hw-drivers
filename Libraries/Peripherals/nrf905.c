@@ -356,16 +356,10 @@ void NRF905_Init(SPI_HandleTypeDef *hspi) {
 	wirelessRunning = 1;
 
 	HAL_Delay(3);
-
-	/*
-	// z nějakého důvodu se to tam napoprvé nepodaří občas správně zapsat (posune se to o bit), proto je vhodné to tam sypat dvakrát
-	// TODO: vyřešit to
+	// vždy po inicializaci se musí zapsat aspoň nějaká konfigurace,
+	// protože po ztrátě napájení se konfigurace z čipu SMAŽE
+	NRF905_WriteDefaultConfiguration(hspi);
 	HAL_Delay(3);
-	NRF905_WriteConfiguration(hspi, NRF905_DefaultConfig);
-	HAL_Delay(3);
-	NRF905_WriteConfiguration(hspi, NRF905_DefaultConfig);
-	HAL_Delay(3); // TODO: asi by to měly být 3ms
-	*/
 
 	NRF905_SetRx(hspi);
 	// vyčistí čip, pokud v sobě má nějaké nevyclockané data
