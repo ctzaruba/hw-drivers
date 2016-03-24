@@ -567,7 +567,7 @@ void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno){
   */
 void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint8_t chno){
 	uint8_t NRF905_TempConfig[10];
-	uint8_t tmp = 0;
+	//uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
@@ -1286,6 +1286,7 @@ void NRF905_SetDRInterrupt(IRQn_Type IRQn, uint32_t PreemptPriority, uint32_t Su
   * @retval None
   */
 void NRF905_Start(){
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_SET);
 	wirelessRunning = 1;
 }
 
@@ -1294,7 +1295,14 @@ void NRF905_Start(){
   * @retval None
   */
 void NRF905_Stop(){
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_RESET);
 	wirelessRunning = 0;
+}
+
+void NRF905_Reset(SPI_HandleTypeDef *hspi, uint8_t delay){
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_RESET);
+	HAL_Delay(delay);
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_SET);
 }
 
 /**
