@@ -187,15 +187,8 @@ void NRF905_Init(SPI_TypeDef* SPIx) {
 	// z nějakého důvodu se to tam napoprvé nepodaří občas správně zapsat (posune se to o bit), proto je vhodné to tam sypat dvakrát
 	// TODO: vyřešit to
 	STD_Delay(3);
-
-	// při inicializaci už se nebude zapisovat defaultní konfigurace
-	// ale nechá se taková, jaká tam byla naposledy
-	/*
-	NRF905_WriteConfiguration(SPIx, NRF905_config);
+	NRF905_WriteDefaultConfiguration(SPI1);
 	STD_Delay(3);
-	NRF905_WriteConfiguration(SPIx, NRF905_config);
-	STD_Delay(3); // TODO: asi by to měly být 3ms
-	*/
 
 	NRF905_SetRx(SPI1);
 	// vyčistí čip, pokud v sobě má nějaké nevyclockané data
