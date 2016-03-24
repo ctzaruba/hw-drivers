@@ -76,6 +76,7 @@ void NRF905_Init(SPI_HandleTypeDef *hspi);
 // konfigurace NRF905
 void NRF905_WriteConfiguration(SPI_HandleTypeDef *hspi, uint8_t *configuration);
 void NRF905_ReadConfiguration(SPI_HandleTypeDef *hspi, uint8_t *configuration);
+void NRF905_WriteDefaultConfiguration(SPI_HandleTypeDef *hspi);
 
 // vytažení některých parametrů
 void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno);
@@ -134,7 +135,7 @@ void NRF905_SetRx(SPI_HandleTypeDef *hspi);
 void NRF905_TxPacket(SPI_HandleTypeDef *hspi, uint8_t *TxBuffer, uint32_t len);
 void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len);
 
-// zapne nebo vypne poslouchání bezdrátu (zahazuje nebo nezahazuje přijatá data, vysílač pořád běží)
+// zapne nebo vypne poslouchání bezdrátu (zahazuje nebo nezahazuje přijatá data, vysílač (zatím) pořád běží)
 void NRF905_Start();
 void NRF905_Stop();
 
