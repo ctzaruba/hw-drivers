@@ -25,6 +25,14 @@
 #define BOOT_REPEAT_THRESHOLD		((uint8_t)5)	// Kolikrat budu opakovat pokus o prenos
 
 
+
+#define	BS_ACK					(90)
+#define	BS_FLASH_ME				(100)
+#define	BS_INFO_PCKT			(110)
+#define	BS_DATA_PCKT			(1000)
+
+
+
 #ifdef BOOT_DBG_MSG
 	#define BOOT_MSG_FLASH_ME			((uint8_t *)"iFlashMe\n")
 	#define BOOT_MSG_ACK				((uint8_t *)"iACK\n")
