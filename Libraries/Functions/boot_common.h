@@ -25,10 +25,18 @@
 #define BOOT_REPEAT_THRESHOLD		((uint8_t)5)	// Kolikrat budu opakovat pokus o prenos
 
 
+
+#define	BS_ACK					(90)
+#define	BS_FLASH_ME				(100)
+#define	BS_INFO_PCKT			(110)
+#define	BS_DATA_PCKT			(1000)
+
+
+
 #ifdef BOOT_DBG_MSG
-	#define BOOT_MSG_FLASH_ME			((uint8_t *)"FlashMe\n")
-	#define BOOT_MSG_ACK				((uint8_t *)"ACK\n")
-	#define BOOT_MSG_BAD_CRC			((uint8_t *)"NAK:CRC\n")
+	#define BOOT_MSG_FLASH_ME			((uint8_t *)"iFlashMe\n")
+	#define BOOT_MSG_ACK				((uint8_t *)"iACK\n")
+	#define BOOT_MSG_BAD_CRC			((uint8_t *)"iNAK:CRC\n")
 	#define BOOT_MSG_UNKNOWN_PCKT		((uint8_t *)"NAK:UNKN PCKT\n")
 	#define BOOT_MSG_PCKT_NUM_ERR		((uint8_t *)"NAK:BAD PCKT NUM\n")
 	#define BOOT_MSG_TIMEOUT_LENGTH		((uint8_t *)"NAK:TO:BIN LEN\n")
@@ -39,9 +47,9 @@
 	#define BOOT_MSG_BIN_TOO_LARGE		((uint8_t *)"NAK:BIN TOO LARGE\n")
 	#define BOOT_MSG_BOOT_DONE			((uint8_t *)"BootDone\n")
 #else
-	#define BOOT_MSG_FLASH_ME			((uint8_t *)"FlashMe\n")
-	#define BOOT_MSG_ACK				((uint8_t *)"ACK\n")
-	#define BOOT_MSG_NAK				((uint8_t *)"NAK\n")
+	#define BOOT_MSG_FLASH_ME			((uint8_t *)"iFlashMe\n")
+	#define BOOT_MSG_ACK				((uint8_t *)"iACK\n")
+	#define BOOT_MSG_NAK				((uint8_t *)"iNAK\n")
 	#define BOOT_MSG_BAD_CRC			BOOT_MSG_NAK
 	#define BOOT_MSG_UNKNOWN_PCKT		BOOT_MSG_NAK
 	#define BOOT_MSG_PCKT_NUM_ERR		BOOT_MSG_NAK
@@ -51,15 +59,15 @@
 	#define BOOT_MSG_FLASH_ERASE_FAIL	BOOT_MSG_NAK
 	#define BOOT_MSG_BUFF_OVERRUN		BOOT_MSG_NAK
 	#define BOOT_MSG_BIN_TOO_LARGE		BOOT_MSG_NAK
-	#define BOOT_MSG_BOOT_DONE			((uint8_t *)"BootDone\n")
+	#define BOOT_MSG_BOOT_DONE			((uint8_t *)"iBootDone\n")
 #endif
 
 #define BOOT_PCK_ID_INFO			('i')
 #define BOOT_PCK_ID_DATA			('d')
 
 
-uint16_t CalcCrc(uint8_t* pucData, uint8_t ucLength);
-uint8_t IsCrcOk(uint8_t* pucData, uint8_t ucLength, uint8_t ucCrcHigh, uint8_t ucCrcLow);
+uint16_t CalcCrc(uint8_t* pucData, uint16_t ucLength);
+uint8_t IsCrcOk(uint8_t* pucData, uint16_t ucLength, uint8_t ucCrcHigh, uint8_t ucCrcLow);
 void DataCpy(uint8_t* pucDst, uint8_t* pucSrc, uint16_t iLength);
 uint8_t StringEquals(uint8_t* pucOne, uint8_t* pucTwo, uint16_t ucLength);
 uint32_t ScanInt(uint8_t * pcStr, uint8_t ucLen);

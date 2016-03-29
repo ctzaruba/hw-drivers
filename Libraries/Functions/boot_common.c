@@ -18,7 +18,7 @@
  * @param ucLength
  * @return vysledek
  */
-uint16_t CalcCrc(uint8_t* pucData, uint8_t ucLength){
+uint16_t CalcCrc(uint8_t* pucData, uint16_t ucLength){
 	uint16_t ucCrcCalculated = 0, i;
 
 	for(i =0; i < ucLength; i++){
@@ -36,8 +36,8 @@ uint16_t CalcCrc(uint8_t* pucData, uint8_t ucLength){
  * @param ucCrcLow
  * @return 0/1
  */
-uint8_t IsCrcOk(uint8_t* pucData, uint8_t ucLength, uint8_t ucCrcHigh, uint8_t ucCrcLow){
-	return CalcCrc(pucData, ucLength) == ((ucCrcHigh << 8) + ucCrcLow) ? 1 : 0;
+uint8_t IsCrcOk(uint8_t* pucData, uint16_t ucLength, uint8_t ucCrcHigh, uint8_t ucCrcLow){
+	return CalcCrc(pucData, ucLength) == (uint16_t)((ucCrcHigh << 8) + ucCrcLow) ? 1 : 0;
 }
 
 
