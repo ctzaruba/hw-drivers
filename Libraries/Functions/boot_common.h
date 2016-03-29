@@ -66,8 +66,8 @@
 #define BOOT_PCK_ID_DATA			('d')
 
 
-uint16_t CalcCrc(uint8_t* pucData, uint8_t ucLength);
-uint8_t IsCrcOk(uint8_t* pucData, uint8_t ucLength, uint8_t ucCrcHigh, uint8_t ucCrcLow);
+uint16_t CalcCrc(uint8_t* pucData, uint16_t ucLength);
+uint8_t IsCrcOk(uint8_t* pucData, uint16_t ucLength, uint8_t ucCrcHigh, uint8_t ucCrcLow);
 void DataCpy(uint8_t* pucDst, uint8_t* pucSrc, uint16_t iLength);
 uint8_t StringEquals(uint8_t* pucOne, uint8_t* pucTwo, uint16_t ucLength);
 uint32_t ScanInt(uint8_t * pcStr, uint8_t ucLen);
