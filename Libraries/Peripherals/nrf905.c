@@ -1,7 +1,7 @@
 /**
   ******************************************************************************
   * File Name          : nrf905.c
-  * Author
+  * Author             : Ing. Martin Borýsek
   * Description        : This file handles nrf905 data flow
   *
   * How to use this library?
@@ -10,30 +10,22 @@
 
 #include "nrf905.h"
 
-// todo: toto patří do hlavičkového souboru
-// todo: navíc by bylo fajn to definovat jako ifndef, aby se to dalo "přebít" v main.h
-#define NRF905_BUFFER_SIZE	 128
+// todo: dodělat dvojitý příchozí buffer
+// todo: zkontrolovat nastavení a přečtení všech položek konfigurace
+// todo: zprávně rozchodit 1/4 bytovou adresu a délku dat, aby si driver poradil s jinýma položkama než 4 a 32
 
-//SPI_HandleTypeDef 			SpiHandle;
 NRF905_StatusTypeDef 		NRF905_status;
 
-// dvojitý buffer - použit proto, že pokud se asynchronně přijmou data a v programu s nimi zároveň pracuju, přepisoval bych si je "pod prdelí"
-// TODO: implementovat to :)
-uint8_t						bufferSelector;
-char 						receiveBuffer[2][NRF905_BUFFER_SIZE];
-
+// struktura všech pinů nrf905, které si driver drží v paměti
 struct NRF905_PinsStruct pinstruct;
 
+// driver reportuje/nereportuje příchozí packety
+// TODO: nějak zlepšit a zahrnout sem i odchozí packety
 __IO uint8_t wirelessRunning = 0;
 
-uint8_t NRF905_DefaultConfig[10] = {
-	0x6C,
-	0x0C,
-	0x44,
-	0x20, 0x20,
-	0xCC, 0xCC, 0xCC, 0xCC,
-	0x58
-};
+// adresa čipu pro příjem
+// todo: správně implementovat
+uint32_t address = 0x00000000;
 
 /*********************************************************
  *
@@ -42,6 +34,14 @@ uint8_t NRF905_DefaultConfig[10] = {
  *
  *
  *********************************************************/
+
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
 void SPI_Pin_InitMOSI(GPIO_TypeDef* GPIO_PortMOSI, uint16_t GPIO_PinMOSI, uint8_t AfMOSI){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -55,6 +55,13 @@ void SPI_Pin_InitMOSI(GPIO_TypeDef* GPIO_PortMOSI, uint16_t GPIO_PinMOSI, uint8_
 	HAL_GPIO_Init(GPIO_PortMOSI, &GPIO_InitStruct);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
 void SPI_Pin_InitMISO(GPIO_TypeDef* GPIO_PortMISO, uint16_t GPIO_PinMISO, uint8_t AfMISO){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -68,6 +75,13 @@ void SPI_Pin_InitMISO(GPIO_TypeDef* GPIO_PortMISO, uint16_t GPIO_PinMISO, uint8_
 	HAL_GPIO_Init(GPIO_PortMISO, &GPIO_InitStruct);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
 void SPI_Pin_InitSCK(GPIO_TypeDef* GPIO_PortSCK, uint16_t GPIO_PinSCK, uint8_t AfSCK){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -81,6 +95,12 @@ void SPI_Pin_InitSCK(GPIO_TypeDef* GPIO_PortSCK, uint16_t GPIO_PinSCK, uint8_t A
 	HAL_GPIO_Init(GPIO_PortSCK, &GPIO_InitStruct);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void SPI_Pin_InitSS(GPIO_TypeDef* GPIO_PortSS, uint16_t GPIO_PinSS){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -106,8 +126,12 @@ void SPI_Pin_InitSS(GPIO_TypeDef* GPIO_PortSS, uint16_t GPIO_PinSS){
  *
  *
  *********************************************************/
-// parametrem je handler pro SPI, který se volitelně může naplnit datama
-// data, co nebudou naplněny do handleru, se dosadí uvnitř inicializace
+
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
 void SPI_Port_Init(SPI_HandleTypeDef *hspi){
 
 	Clock_EnableSPI(hspi);
@@ -140,6 +164,13 @@ void SPI_Port_Init(SPI_HandleTypeDef *hspi){
  *
  *
  *********************************************************/
+
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Pin_InitDR(GPIO_TypeDef* GPIO_PortDR, uint16_t GPIO_PinDR){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -153,19 +184,25 @@ void NRF905_Pin_InitDR(GPIO_TypeDef* GPIO_PortDR, uint16_t GPIO_PinDR){
 	}
 
 	// DR jako interrupt
-	GPIO_InitStruct.Pin = pinstruct.pinDR;
-	GPIO_InitStruct.Pull = GPIO_NOPULL;
-	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
-	GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING; // TODO: s tím by se dalo pohrát
+	GPIO_InitStruct.Pin		= pinstruct.pinDR;
+	GPIO_InitStruct.Pull	= GPIO_NOPULL;
+	GPIO_InitStruct.Speed	= GPIO_SPEED_HIGH;
+	GPIO_InitStruct.Mode	= GPIO_MODE_IT_RISING; // TODO: s tím by se dalo pohrát
 	HAL_GPIO_Init(pinstruct.portDR, &GPIO_InitStruct);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Pin_InitAM(GPIO_TypeDef* GPIO_PortAM, uint16_t GPIO_PinAM){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
 	// uloží si piny do vnitřní struktury, aby se s nima dalo později pracovat
-	pinstruct.pinAM	= GPIO_PinAM;
+	pinstruct.pinAM		= GPIO_PinAM;
 	pinstruct.portAM	= GPIO_PortAM;
 
 	// zapne clock pro port
@@ -182,6 +219,12 @@ void NRF905_Pin_InitAM(GPIO_TypeDef* GPIO_PortAM, uint16_t GPIO_PinAM){
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Pin_InitCD(GPIO_TypeDef* GPIO_PortCD, uint16_t GPIO_PinCD){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -203,6 +246,12 @@ void NRF905_Pin_InitCD(GPIO_TypeDef* GPIO_PortCD, uint16_t GPIO_PinCD){
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Pin_InitPWR(GPIO_TypeDef* GPIO_PortPWR, uint16_t GPIO_PinPWR){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -221,11 +270,15 @@ void NRF905_Pin_InitPWR(GPIO_TypeDef* GPIO_PortPWR, uint16_t GPIO_PinPWR){
 	GPIO_InitStruct.Pull = GPIO_PULLDOWN;
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portPWR, &GPIO_InitStruct);
-	// Enable PWR
-	//HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_SET); // default HIGH
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Pin_InitTRXCE(GPIO_TypeDef* GPIO_PortTRXCE, uint16_t GPIO_PinTRXCE){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -244,11 +297,15 @@ void NRF905_Pin_InitTRXCE(GPIO_TypeDef* GPIO_PortTRXCE, uint16_t GPIO_PinTRXCE){
 	GPIO_InitStruct.Pull = GPIO_PULLDOWN;
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portTRXCE, &GPIO_InitStruct);
-	// TRX_CE in standby
-	//HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET); // default HIGH
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Pin_InitTXEN(GPIO_TypeDef* GPIO_PortTXEN, uint16_t GPIO_PinTXEN){
 	GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -267,8 +324,6 @@ void NRF905_Pin_InitTXEN(GPIO_TypeDef* GPIO_PortTXEN, uint16_t GPIO_PinTXEN){
 	GPIO_InitStruct.Pull = GPIO_PULLDOWN;
 	GPIO_InitStruct.Speed = GPIO_SPEED_HIGH;
 	HAL_GPIO_Init(pinstruct.portTXEN, &GPIO_InitStruct);
-	// set radio in Rx mode
-	//HAL_GPIO_WritePin(pinstruct.portTXEN, pinstruct.pinTXEN, GPIO_PIN_RESET); // default low
 
 }
 
@@ -280,6 +335,11 @@ void NRF905_Pin_InitTXEN(GPIO_TypeDef* GPIO_PortTXEN, uint16_t GPIO_PinTXEN){
  *
  *********************************************************/
 
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
 void NRF905_Init(SPI_HandleTypeDef *hspi) {
 
 	uint32_t len = 0;
@@ -295,13 +355,11 @@ void NRF905_Init(SPI_HandleTypeDef *hspi) {
 
 	wirelessRunning = 1;
 
-	// z nějakého důvodu se to tam napoprvé nepodaří občas správně zapsat (posune se to o bit), proto je vhodné to tam sypat dvakrát
-	// TODO: vyřešit to
 	HAL_Delay(3);
-	NRF905_WriteConfiguration(hspi, NRF905_DefaultConfig);
+	// vždy po inicializaci se musí zapsat aspoň nějaká konfigurace,
+	// protože po ztrátě napájení se konfigurace z čipu SMAŽE
+	NRF905_WriteDefaultConfiguration(hspi);
 	HAL_Delay(3);
-	NRF905_WriteConfiguration(hspi, NRF905_DefaultConfig);
-	HAL_Delay(3); // TODO: asi by to měly být 3ms
 
 	NRF905_SetRx(hspi);
 	// vyčistí čip, pokud v sobě má nějaké nevyclockané data
@@ -310,8 +368,14 @@ void NRF905_Init(SPI_HandleTypeDef *hspi) {
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_WriteConfiguration(SPI_HandleTypeDef *hspi, uint8_t *NRF905_config){
-	uint8_t zeroBuffer[12];
+	uint8_t zeroBuffer[10];
 	NRF905_Cmd_TypeDef cmd 	= 	NRF905_WC;
 
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_RESET); // SS low
@@ -320,8 +384,14 @@ void NRF905_WriteConfiguration(SPI_HandleTypeDef *hspi, uint8_t *NRF905_config){
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_SET);	// SS high
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_ReadConfiguration(SPI_HandleTypeDef *hspi, uint8_t *NRF905_config){
-	uint8_t zeroBuffer[12];
+	uint8_t zeroBuffer[10];
 	NRF905_Cmd_TypeDef cmd	=	NRF905_RC;
 
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_RESET); // SS low
@@ -330,6 +400,36 @@ void NRF905_ReadConfiguration(SPI_HandleTypeDef *hspi, uint8_t *NRF905_config){
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_SET); // SS high
 }
 
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
+void NRF905_WriteDefaultConfiguration(SPI_HandleTypeDef *hspi){
+
+	uint8_t NRF905_DefaultConfig[10] = {
+		0x6C,					// channel
+		0x0C,					// paPwr +10 dBm
+		0x44,					// TxAfw+RxAfw = 4
+		0x20, 0x20,				// TxPw + RxPw = 32
+		0xE7, 0xE7, 0xE7, 0xE7,	// address
+		0x58					// 8bit CRC, CRC EN, 16MHz XTAL, no external signal, output freq 500 kHz
+	};
+
+	uint8_t zeroBuffer[10];
+	NRF905_Cmd_TypeDef cmd	=	NRF905_WC;
+
+	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_RESET); // SS low
+	HAL_SPI_TransmitReceive(hspi, &cmd, (uint8_t *)zeroBuffer, 1, 50);
+	HAL_SPI_TransmitReceive(hspi, (uint8_t *)NRF905_DefaultConfig, (uint8_t *)zeroBuffer, 10, 100);
+	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_SET);	// SS high
+}
+
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
 void NRF905_SetTx(SPI_HandleTypeDef *hspi){
 
 	if(NRF905_status!=NRF905_TX){
@@ -344,6 +444,11 @@ void NRF905_SetTx(SPI_HandleTypeDef *hspi){
 	}
 }
 
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
 void NRF905_SetRx(SPI_HandleTypeDef *hspi)
 {
 	if(NRF905_status!=NRF905_RX){
@@ -358,16 +463,23 @@ void NRF905_SetRx(SPI_HandleTypeDef *hspi)
 	}
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_TxPacket(SPI_HandleTypeDef *hspi, uint8_t *TxBuffer, uint32_t len){
 	uint8_t txAddress[4];
 	uint8_t zeroBuffer1[32] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
 	uint8_t zeroBuffer2[32] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
 	uint8_t cmd;
 
-    txAddress[0] = NRF905_DefaultConfig[8];
-    txAddress[1] = NRF905_DefaultConfig[7];
-    txAddress[2] = NRF905_DefaultConfig[6];
-    txAddress[3] = NRF905_DefaultConfig[5];
+    txAddress[0] = 0xE7;
+    txAddress[1] = 0xE7;
+    txAddress[2] = 0xE7;
+    txAddress[3] = 0xE7;
 
 	// Write payload command and data
 	cmd=NRF905_WTP;
@@ -393,6 +505,13 @@ void NRF905_TxPacket(SPI_HandleTypeDef *hspi, uint8_t *TxBuffer, uint32_t len){
 	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET);	// TRX_CE
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
 
 	uint8_t zeroBuffer[40];
@@ -401,7 +520,6 @@ void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
 
 	uint32_t msglen = 0;
 
-	// TODO: zmeneno z high na low
 	HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_RESET);	// TRX_CE low
 	HAL_GPIO_WritePin(pinstruct.portSS, pinstruct.pinSS, GPIO_PIN_RESET); // SS low
 
@@ -423,6 +541,12 @@ void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
     HAL_GPIO_WritePin(pinstruct.portTRXCE, pinstruct.pinTRXCE, GPIO_PIN_SET);	// TRX_CE high
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -435,9 +559,15 @@ void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno){
     *chno = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint8_t chno){
 	uint8_t NRF905_TempConfig[10];
-	uint8_t tmp = 0;
+	//uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
@@ -449,6 +579,12 @@ void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint8_t chno){
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetFreqBand(SPI_HandleTypeDef *hspi, uint8_t *band){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -461,6 +597,12 @@ void NRF905_Config_GetFreqBand(SPI_HandleTypeDef *hspi, uint8_t *band){
     *band = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetFreqBand(SPI_HandleTypeDef *hspi, uint8_t band){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -472,7 +614,7 @@ void NRF905_Config_SetFreqBand(SPI_HandleTypeDef *hspi, uint8_t band){
     tmp = band&0x01;
 
     // vynuluje nejnižší bit
-    NRF905_TempConfig[1] &= 0xFE;
+    NRF905_TempConfig[1] &= ~(0x01);
 
     // nastaví nový nejnižší bit
     NRF905_TempConfig[1] |= tmp;
@@ -482,6 +624,12 @@ void NRF905_Config_SetFreqBand(SPI_HandleTypeDef *hspi, uint8_t band){
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t *autoRetran){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -494,6 +642,12 @@ void NRF905_Config_GetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t *autoRetran){
     *autoRetran = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t autoRetran){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -501,12 +655,25 @@ void NRF905_Config_SetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t autoRetran){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z autoRetran jenom příslušný bit
+	tmp = autoRetran&0x20;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[1] &= ~(0x20);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[1] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t *rxRedPwr){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -520,6 +687,12 @@ void NRF905_Config_GetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t *rxRedPwr){
 	*rxRedPwr = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t rxRedPwr){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -527,12 +700,25 @@ void NRF905_Config_SetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t rxRedPwr){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z rxRedPwr jenom příslušný bit
+	tmp = rxRedPwr&0x10;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[1] &= ~(0x10);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[1] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetPaPwr(SPI_HandleTypeDef *hspi, uint8_t *paPwr){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -546,6 +732,12 @@ void NRF905_Config_GetPaPwr(SPI_HandleTypeDef *hspi, uint8_t *paPwr){
     *paPwr = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetPaPwr(SPI_HandleTypeDef *hspi, uint8_t paPwr){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -553,12 +745,25 @@ void NRF905_Config_SetPaPwr(SPI_HandleTypeDef *hspi, uint8_t paPwr){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z paPwr jenom příslušné bity
+	tmp = paPwr&0x0C;
+
+	// vynuluje příslušné bity
+	NRF905_TempConfig[1] &= ~(0x0C);
+
+	// nastaví nové příslušné bity
+	NRF905_TempConfig[1] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t *hfreqPll){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -566,12 +771,19 @@ void NRF905_Config_GetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t *hfreqPll){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
+	// vytahne prislusny bit a zarovna ho vpravo
     tmp = NRF905_TempConfig[1]&0x02;
     tmp >>= 1;
 
 	*hfreqPll = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t hfreqPll){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -579,12 +791,25 @@ void NRF905_Config_SetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t hfreqPll){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z hfeqPll jenom příslušný bit
+	tmp = hfreqPll&0x02;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[1] &= ~(0x02);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[1] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetTxAfw(SPI_HandleTypeDef *hspi, uint8_t *txAfw){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -592,12 +817,19 @@ void NRF905_Config_GetTxAfw(SPI_HandleTypeDef *hspi, uint8_t *txAfw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
+	// vytahne prislusne bity a zarovna je vpravo
     tmp = (NRF905_TempConfig[2]&0x70);
     tmp >>= 4;
 
     *txAfw = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetTxAfw(SPI_HandleTypeDef *hspi, uint8_t txAfw){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -605,12 +837,25 @@ void NRF905_Config_SetTxAfw(SPI_HandleTypeDef *hspi, uint8_t txAfw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z txAfw jenom příslušné bity
+	tmp = txAfw&0x70;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[2] &= ~(0x70);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[2] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetRxAfw(SPI_HandleTypeDef *hspi, uint8_t *rxAfw){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -623,6 +868,12 @@ void NRF905_Config_GetRxAfw(SPI_HandleTypeDef *hspi, uint8_t *rxAfw){
     *rxAfw = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetRxAfw(SPI_HandleTypeDef *hspi, uint8_t rxAfw){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -630,13 +881,26 @@ void NRF905_Config_SetRxAfw(SPI_HandleTypeDef *hspi, uint8_t rxAfw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z rxRedPwr jenom příslušný bit
+	tmp = rxAfw&0x07;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[2] &= ~(0x07);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[2] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetRxPw(SPI_HandleTypeDef *hspi, uint8_t *rxPw){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -649,6 +913,12 @@ void NRF905_Config_GetRxPw(SPI_HandleTypeDef *hspi, uint8_t *rxPw){
 	*rxPw = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetRxPw(SPI_HandleTypeDef *hspi, uint8_t rxPw){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -656,13 +926,26 @@ void NRF905_Config_SetRxPw(SPI_HandleTypeDef *hspi, uint8_t rxPw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z rxRedPwr jenom příslušný bit
+	tmp = rxPw&0x3F;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[3] &= ~(0x3F);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[3] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetTxPw(SPI_HandleTypeDef *hspi, uint8_t *txPw){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -675,6 +958,12 @@ void NRF905_Config_GetTxPw(SPI_HandleTypeDef *hspi, uint8_t *txPw){
     *txPw = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetTxPw(SPI_HandleTypeDef *hspi, uint8_t txPw){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -682,12 +971,25 @@ void NRF905_Config_SetTxPw(SPI_HandleTypeDef *hspi, uint8_t txPw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z txPw jenom příslušné bity
+	tmp = txPw&0x3F;
+
+	// vynuluje příslušné bity
+	NRF905_TempConfig[4] &= ~(0x3F);
+
+	// nastaví nové příslušné bity
+	NRF905_TempConfig[4] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetRxAddress(SPI_HandleTypeDef *hspi, uint32_t *rxAddress){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -706,20 +1008,44 @@ void NRF905_Config_GetRxAddress(SPI_HandleTypeDef *hspi, uint32_t *rxAddress){
     *rxAddress = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetRxAddress(SPI_HandleTypeDef *hspi, uint32_t rxAddress){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
 
+	// uloží si do pomocné proměnné adresu pro příjem, aby se s ní dalo pracovat jinde
+	address = rxAddress;
+
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	tmp = (uint8_t) (rxAddress>>24);
+    NRF905_TempConfig[8] = tmp&0xFF;
+
+	tmp = (uint8_t) (rxAddress>>16);
+    NRF905_TempConfig[7] = tmp&0xFF;
+
+	tmp = (uint8_t) (rxAddress>>8);
+    NRF905_TempConfig[6] = tmp&0xFF;
+
+    NRF905_TempConfig[5] = (uint8_t)(tmp&0xFF);
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetCrcMode(SPI_HandleTypeDef *hspi, uint8_t *crcMode){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -733,6 +1059,12 @@ void NRF905_Config_GetCrcMode(SPI_HandleTypeDef *hspi, uint8_t *crcMode){
     *crcMode = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetCrcMode(SPI_HandleTypeDef *hspi, uint8_t crcMode){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -740,13 +1072,26 @@ void NRF905_Config_SetCrcMode(SPI_HandleTypeDef *hspi, uint8_t crcMode){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z crcMode jenom příslušný bit
+	tmp = crcMode&0x80;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[9] &= ~(0x90);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[9] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetCrcEn(SPI_HandleTypeDef *hspi, uint8_t *crcEn){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -760,6 +1105,12 @@ void NRF905_Config_GetCrcEn(SPI_HandleTypeDef *hspi, uint8_t *crcEn){
     *crcEn = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetCrcEn(SPI_HandleTypeDef *hspi, uint8_t crcEn){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -767,13 +1118,26 @@ void NRF905_Config_SetCrcEn(SPI_HandleTypeDef *hspi, uint8_t crcEn){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z rxRedPwr jenom příslušný bit
+	tmp = crcEn&0x40;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[9] &= ~(0x40);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[9] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetXof(SPI_HandleTypeDef *hspi, uint8_t *xof){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -787,6 +1151,12 @@ void NRF905_Config_GetXof(SPI_HandleTypeDef *hspi, uint8_t *xof){
     *xof = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetXof(SPI_HandleTypeDef *hspi, uint8_t xof){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -794,13 +1164,26 @@ void NRF905_Config_SetXof(SPI_HandleTypeDef *hspi, uint8_t xof){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z xof jenom příslušný bit
+	tmp = xof&0x38;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[9] &= ~(0x38);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[9] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t *upClkEn){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -814,6 +1197,12 @@ void NRF905_Config_GetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t *upClkEn){
     *upClkEn = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t upClkEn){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -821,13 +1210,26 @@ void NRF905_Config_SetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t upClkEn){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z xof jenom příslušný bit
+	tmp = upClkEn&0x04;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[9] &= ~(0x04);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[9] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_GetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t *upClkFreq){
 	uint8_t NRF905_TempConfig[10];
 	uint32_t tmp = 0;
@@ -840,6 +1242,12 @@ void NRF905_Config_GetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t *upClkFreq){
     *upClkFreq = tmp;
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_Config_SetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t upClkFreq){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
@@ -847,29 +1255,59 @@ void NRF905_Config_SetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t upClkFreq){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// todo: implementovat
+	// vytáhne z xof jenom příslušný bit
+	tmp = upClkFreq&0x03;
+
+	// vynuluje příslušný bit
+	NRF905_TempConfig[9] &= ~(0x03);
+
+	// nastaví nový příslušný bit
+	NRF905_TempConfig[9] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
 void NRF905_SetDRInterrupt(IRQn_Type IRQn, uint32_t PreemptPriority, uint32_t SubPriority){
 	HAL_NVIC_SetPriority(IRQn, PreemptPriority, SubPriority);
 	HAL_NVIC_EnableIRQ(IRQn);
 }
 
+/**
+  * @brief
+  * @retval None
+  */
 void NRF905_Start(){
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_SET);
 	wirelessRunning = 1;
 }
 
+/**
+  * @brief
+  * @retval None
+  */
 void NRF905_Stop(){
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_RESET);
 	wirelessRunning = 0;
+}
+
+void NRF905_Reset(SPI_HandleTypeDef *hspi, uint8_t delay){
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_RESET);
+	HAL_Delay(delay);
+	HAL_GPIO_WritePin(pinstruct.portPWR, pinstruct.pinPWR, GPIO_PIN_SET);
 }
 
 /**
   * @brief This function is called in EXTI line interrupt to handle Data Ready pin
-  * @param GPIO_Pin: Specifies the pins connected EXTI line
+  * @param
   * @retval None
   */
 void NRF905_DRCallback(SPI_HandleTypeDef *hspi){
@@ -901,6 +1339,13 @@ void NRF905_DRCallback(SPI_HandleTypeDef *hspi){
 
 }
 
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
 __weak void NRF905_MessageReceived(SPI_HandleTypeDef *hspi, char *msg, uint32_t len){
 
 }

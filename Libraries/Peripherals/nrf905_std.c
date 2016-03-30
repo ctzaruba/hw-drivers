@@ -12,20 +12,21 @@
 
 // todo: toto patří do hlavičkového souboru
 // todo: navíc by bylo fajn to definovat jako ifndef, aby se to dalo "přebít" v main.h
-#define NRF905_BUFFER_SIZE	 128
+//#define NRF905_BUFFER_SIZE	 128
 
 //SPI_HandleTypeDef 			SpiHandle;
 NRF905_StatusTypeDef 		NRF905_status;
 
 // dvojitý buffer - použit proto, že pokud se asynchronně přijmou data a v programu s nimi zároveň pracuju, přepisoval bych si je "pod prdelí"
 // TODO: implementovat to :)
-uint8_t						bufferSelector;
-char 						receiveBuffer[2][NRF905_BUFFER_SIZE];
+//uint8_t						bufferSelector;
+//char 						receiveBuffer[2][NRF905_BUFFER_SIZE];
 
 struct NRF905_PinsStruct pinstruct;
 
 __IO uint8_t wirelessRunning = 0;
 
+/*
 uint8_t NRF905_config[10] = {
 	0x6C,
 	0x0C,
@@ -34,6 +35,7 @@ uint8_t NRF905_config[10] = {
 	0xCC, 0xCC, 0xCC, 0xCC,
 	0x58
 };
+*/
 
 /*********************************************************
  *
@@ -185,10 +187,8 @@ void NRF905_Init(SPI_TypeDef* SPIx) {
 	// z nějakého důvodu se to tam napoprvé nepodaří občas správně zapsat (posune se to o bit), proto je vhodné to tam sypat dvakrát
 	// TODO: vyřešit to
 	STD_Delay(3);
-	NRF905_WriteConfiguration(SPIx, NRF905_config);
+	NRF905_WriteDefaultConfiguration(SPI1);
 	STD_Delay(3);
-	NRF905_WriteConfiguration(SPIx, NRF905_config);
-	STD_Delay(3); // TODO: asi by to měly být 3ms
 
 	NRF905_SetRx(SPI1);
 	// vyčistí čip, pokud v sobě má nějaké nevyclockané data
@@ -230,6 +230,34 @@ void NRF905_ReadConfiguration(SPI_TypeDef* SPIx, uint8_t *NRF905_config){
 	STD_Delay(1);
 }
 
+void NRF905_WriteDefaultConfiguration(SPI_TypeDef* SPIx){
+
+	uint8_t NRF905_DefaultConfig[10] = {
+		0x6C,					// channel
+		0x0C,					// paPwr +10 dBm
+		0x44,					// TxAfw+RxAfw = 4
+		0x20, 0x20,				// TxPw + RxPw = 32
+		0xE7, 0xE7, 0xE7, 0xE7,	// address
+		0x58					// 8bit CRC, CRC EN, 16MHz XTAL, no external signal, output freq 500 kHz
+	};
+
+	uint8_t cmd = 0;
+	uint8_t i = 0;
+
+	// zapíše configuration poprvé
+	cmd = NRF905_WC;
+	GPIO_ResetBits(GPIOA, GPIO_Pin_4); // ss low
+	//STD_Delay(1);
+	SPI1_Send(cmd);
+	for(i=0; i<10; i++){
+		SPI1_Send(NRF905_DefaultConfig[i]);
+	}
+	//STD_Delay(2);
+	GPIO_SetBits(GPIOA, GPIO_Pin_4); // ss high
+
+	STD_Delay(1);
+}
+
 void NRF905_SetTx(SPI_TypeDef* SPIx){
 	if(NRF905_status!=NRF905_TX){
 
@@ -260,10 +288,10 @@ void NRF905_TxPacket(SPI_TypeDef* SPIx, uint8_t *TxBuffer, uint32_t len){
 	uint8_t cmd = 0;
 	uint8_t i = 0;
 
-    txAddress[0] = NRF905_config[8];
-    txAddress[1] = NRF905_config[7];
-    txAddress[2] = NRF905_config[6];
-    txAddress[3] = NRF905_config[5];
+    txAddress[0] = 0xE7;
+    txAddress[1] = 0xE7;
+    txAddress[2] = 0xE7;
+    txAddress[3] = 0xE7;
 
 	// Write payload command and data
 	cmd = NRF905_WTP;
