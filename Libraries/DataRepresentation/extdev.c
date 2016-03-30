@@ -52,7 +52,7 @@ ExtDevList_TypeDef External_DevListAddDev(struct node_extdev_struct	device){
 
 // Zkontroluje, jestli zarizeni s danou adresou v seznamu je, nebo neni
 // Parametrem je cislo.
-ExtDevList_TypeDef External_DevListIsInList(uint32_t ulAddress){
+ExtDevList_TypeDef External_DevListIsInListInt(uint32_t ulAddress){
 	struct node_extdev_struct		*tmpDev;
 
 	// zkontroluje, jestli už v seznamu takové zařízení není
@@ -79,7 +79,7 @@ ExtDevList_TypeDef External_DevListIsInList(uint8_t* pucAddress){
 	}
 	// Nactu adresu jako cislo
 	sscanf(pucAddress, "%d", &ulAdd);
-	return External_DevListIsInList(ulAdd);
+	return External_DevListIsInListInt(ulAdd);
 }
 
 

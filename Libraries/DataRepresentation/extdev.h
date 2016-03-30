@@ -52,7 +52,7 @@ void 				External_DevListInit(void);
 
 ExtDevList_TypeDef	External_DevListAddDev(struct node_extdev_struct device);
 ExtDevList_TypeDef	External_DevListChangeDev(struct node_extdev_struct *device, uint32_t cnt);
-ExtDevList_TypeDef 	External_DevListIsInList(uint32_t ulAddress);
+ExtDevList_TypeDef 	External_DevListIsInListInt(uint32_t ulAddress);
 ExtDevList_TypeDef 	External_DevListIsInList(uint8_t* pucAddress);
 ExtDevList_TypeDef	External_DevListGetDev(struct node_extdev_struct *device, uint32_t cnt);
 ExtDevList_TypeDef	External_DevListRemoveDev(struct node_extdev_struct device);
