@@ -21,6 +21,14 @@ ExtDevList_TypeDef External_DevListAddDev(struct node_extdev_struct	device){
 	struct node_extdev_struct		*tmpDev;
 
 	// zkontroluje, jestli už náhodou v seznamu takové zařízení není
+	for(tmpDev = list_head(extDevList);
+		tmpDev!=NULL;
+		tmpDev = list_item_next(tmpDev)){
+
+		if(tmpDev->address == device.address){
+			return EXTDEV_LIST_EXIST;
+		}
+	}
 	// zkontroluje, jestli už náhodou v seznamu takové zařízení není
 	if(device.address== EXTDEV_LIST_EXIST){
 		return EXTDEV_LIST_EXIST;
