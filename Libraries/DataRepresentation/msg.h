@@ -37,7 +37,7 @@ typedef enum
 } MsgList_StatusTypeDef;
 
 // jaká je maximální velikost jedné fronty v msgList bufferu
-#define MSG_LIST_MAX_LENGTH		16
+#define MSG_LIST_MAX_LENGTH		128
 
 /*
 typedef enum
