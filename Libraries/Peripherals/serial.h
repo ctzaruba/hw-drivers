@@ -37,6 +37,10 @@
 #define		SERIALTXBUFFERSIZE 	64
 #endif
 
+
+
+ extern uint8_t serialCharacter;
+
 typedef enum
 {
 	SERIAL_OK		= 0x00,
