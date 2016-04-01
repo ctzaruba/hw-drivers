@@ -43,7 +43,9 @@ typedef enum{
 FRESULT FS_Init();
 FRESULT FS_CreateFile( FIL *pFileObj, char * pcFileName);
 FRESULT FS_OpenFile( FIL *pFileObj, char * pcFileName);
-FRESULT FS_WriteToFile( FIL *pFileObj, char * pcText);
+FRESULT FS_WriteTextToFile( FIL *pFileObj, char * pcText);
+FRESULT FS_WriteDataToFile( FIL *pFileObj, char * pcData, uint32_t uwLength);
+
 FRESULT FS_AppendTextToFile(FIL* fp, const char* pcText);
 FRESULT FS_SaveFile( FIL *pFileObj);
 
@@ -55,6 +57,7 @@ FRESULT FS_RenameFile( char * pcOldName, char * pcNewName);
 FRESULT FS_RemoveFile( char * pcName);
 
 FRESULT FS_ChangeDir(uint8_t* pcName);
+inline FRESULT FS_GoToRoot(void);
 
 unsigned char FS_EoF( FIL *pFileObj);
 FRESULT FS_SeekToStart( FIL *pFileObj);

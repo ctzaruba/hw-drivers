@@ -94,12 +94,14 @@ FRESULT FS_OpenFile( FIL *pFileObj, char * pcFileName){
 	return FR_OK;
 }
 
-FRESULT FS_WriteToFile( FIL *pFileObj, char * pcText){
+
+
+FRESULT FS_WriteDataToFile( FIL *pFileObj, char * pcData, uint32_t uwLength){
 	unsigned char i = 0, ucRes = FR_OK;
 	unsigned int uiBytesWritten;
 
 	while(1){
-		ucRes = f_write(pFileObj, pcText, strlen(pcText), (void *)&uiBytesWritten);
+		ucRes = f_write(pFileObj, pcData, uwLength, (void *)&uiBytesWritten);
 		if(ucRes==FR_OK) break;
 
 		if(i > NUMBER_OF_RETRY){
@@ -109,7 +111,15 @@ FRESULT FS_WriteToFile( FIL *pFileObj, char * pcText){
 		HAL_Delay(1);
 	}
 	return FS_SaveFile(pFileObj);
+
 }
+
+
+FRESULT FS_WriteTextToFile( FIL *pFileObj, char * pcText){
+	return FS_WriteDataToFile(pFileObj, pcText, strlen(pcText));
+}
+
+
 
 FRESULT FS_AppendTextToFile(FIL* pFileObj, const char* pcText){
 	unsigned char i = 0, ucRes = FR_OK;
@@ -117,7 +127,7 @@ FRESULT FS_AppendTextToFile(FIL* pFileObj, const char* pcText){
 	while(1){
 		// Seek to end of the file to append data
 		ucRes = f_lseek(pFileObj, f_size(pFileObj));
-		ucRes = FS_WriteToFile(pFileObj, pcText);
+		ucRes = FS_WriteTextToFile(pFileObj, pcText);
 		if(ucRes == FR_OK) break;
 
 		if(i > NUMBER_OF_RETRY){
@@ -296,6 +306,12 @@ FRESULT FS_ChangeDir(uint8_t* pcName){
 }
 
 
+// Specified path is followed from the root directory if a heading separator is exist.
+// If not, it is followed from the current directory set with f_chdir function.
+// Relative path feature MUST BE enabled (_FS_RPATH == 1)
+inline FRESULT FS_GoToRoot(void){
+	return FS_ChangeDir("/..");
+}
 
 
 // Vraci 1 kdyz bylo dosazeno konce soboru.
