@@ -35,7 +35,7 @@ IntDevList_TypeDef Internal_DevListInit(void){
 	// zkontroluju, jestli je soubor prazdny
 	if(FS_EoF(&FileDevList)){
 
-		ucRes = FS_WriteToFile(&FileDevList, FILE_HEADER_LIST_DEV);
+		ucRes = FS_WriteTextToFile(&FileDevList, FILE_HEADER_LIST_DEV);
 		if(ucRes != FR_OK){
 			return INTDEV_LIST_ERROR;
 		}
