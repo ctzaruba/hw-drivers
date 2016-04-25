@@ -305,6 +305,27 @@ FRESULT FS_ChangeDir(uint8_t* pcName){
 
 }
 
+FRESULT FS_Stat(uint8_t* pcName, FILINFO* fno){
+	unsigned char i = 0, ucRes = FR_OK;
+
+	if ((pcName == NULL) ){
+		return FR_INVALID_NAME;
+	}
+
+	while(1){
+		// Seek to end of the file to append data
+		ucRes = f_stat(pcName, fno);
+		if(ucRes == FR_OK) break;
+
+		if(i > NUMBER_OF_RETRY){
+			return ucRes;
+		}
+		i++;
+		HAL_Delay(1);
+	}
+	return FR_OK;
+}
+
 
 // Specified path is followed from the root directory if a heading separator is exist.
 // If not, it is followed from the current directory set with f_chdir function.

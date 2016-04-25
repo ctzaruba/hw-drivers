@@ -53,6 +53,7 @@ FRESULT FS_ReadFile(FIL *pFileObj, char* pcBuff, unsigned int uiBytesToRead,  un
 FRESULT FS_ReadNextLine(FIL *pFileObj, char* pcBuff, unsigned int uiBytesToRead);
 FRESULT FS_CloseFile( FIL *pFileObj);
 FRESULT FS_Format();
+FRESULT FS_Stat(uint8_t* pcName, FILINFO* fno);
 FRESULT FS_RenameFile( char * pcOldName, char * pcNewName);
 FRESULT FS_RemoveFile( char * pcName);
 
