@@ -547,32 +547,33 @@ void NRF905_RxPacket(SPI_HandleTypeDef *hspi, uint8_t *RxBuffer, uint32_t *len){
   * @param
   * @retval None
   */
-void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno){
+void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint16_t *chno){
 	uint8_t NRF905_TempConfig[10];
 	uint8_t tmp = 0;
 
-	// precte konfiguraci fyzicky z chipu
+	// precte celou konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp |= NRF905_TempConfig[0];
+    tmp |= NRF905_TempConfig[0] + ((NRF905_TempConfig[1] & 0x01) << 8);	// 8b + 1b z chan num
 
     *chno = tmp;
 }
 
 /**
   * @brief
-  * @param
+  * @param chno = hodnota 9b dlouha, zadny offset (cislo napr 0b10001100)
   * @param
   * @retval None
   */
-void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint8_t chno){
+void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint16_t chno){
 	uint8_t NRF905_TempConfig[10];
-	//uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	NRF905_TempConfig[0] = chno;
+	NRF905_TempConfig[0] = chno & 0xFF;		// Pouze spodnich 8b
+	NRF905_TempConfig[1] &= 0xFE;			// 9. bit vynuluju
+	NRF905_TempConfig[1] |= (chno >> 8) & 0x01; // 9. bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -592,14 +593,14 @@ void NRF905_Config_GetFreqBand(SPI_HandleTypeDef *hspi, uint8_t *band){
 	// precte konfiguraci fyzicky z cipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = NRF905_TempConfig[1]&0x01;
+    tmp = NRF905_TempConfig[1] & (0b10 >> 1);
 
     *band = tmp;
 }
 
 /**
-  * @brief
-  * @param
+  * @brief b1
+  * @param band = hodnota 0b1/0b0
   * @param
   * @retval None
   */
@@ -610,22 +611,16 @@ void NRF905_Config_SetFreqBand(SPI_HandleTypeDef *hspi, uint8_t band){
 	// precte konfiguraci fyzicky z cipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z band jenom nejnižší bit
-    tmp = band&0x01;
-
-    // vynuluje nejnižší bit
-    NRF905_TempConfig[1] &= ~(0x01);
-
-    // nastaví nový nejnižší bit
-    NRF905_TempConfig[1] |= tmp;
+	band &= (0b10 >> 1);					// Vezmu jen informaci 0/1
+	NRF905_TempConfig[1] &= (~0b10);		// b1 v registru vynuluju
+	NRF905_TempConfig[1] |= (band << 1); 	// b1 bit nastavim podle parametru
 
     // zapise konfiguraci fyzicky do chipu
     NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
-
 }
 
 /**
-  * @brief
+  * @brief bit b5
   * @param
   * @param
   * @retval None
@@ -637,14 +632,14 @@ void NRF905_Config_GetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t *autoRetran){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	tmp = NRF905_TempConfig[1]&0x20;
+	tmp = NRF905_TempConfig[1] & 0x20;
     tmp >>= 5;
     *autoRetran = tmp;
 }
 
 /**
-  * @brief
-  * @param
+  * @brief bit b5
+  * @param autoRetran = hodnota 0b1/0b0
   * @param
   * @retval None
   */
@@ -655,14 +650,10 @@ void NRF905_Config_SetAutoRetran(SPI_HandleTypeDef *hspi, uint8_t autoRetran){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z autoRetran jenom příslušný bit
-	tmp = autoRetran&0x20;
+	autoRetran &= (0x20 >> 5);					// Vezmu jen informaci 0/1
+	NRF905_TempConfig[1] &= (~0x20);			// b5 v registru vynuluju
+	NRF905_TempConfig[1] |= (autoRetran << 5); 	// b5 bit nastavim podle parametru
 
-	// vynuluje příslušný bit
-	NRF905_TempConfig[1] &= ~(0x20);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[1] |= tmp;
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -681,15 +672,15 @@ void NRF905_Config_GetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t *rxRedPwr){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = NRF905_TempConfig[1]&0x10;
+    tmp = NRF905_TempConfig[1] & 0x10;
     tmp >>= 4;
 
 	*rxRedPwr = tmp;
 }
 
 /**
-  * @brief
-  * @param
+  * @brief b4
+  * @param rxRedPwr = hodnota 0b1/0b0
   * @param
   * @retval None
   */
@@ -700,14 +691,9 @@ void NRF905_Config_SetRxRedPwr(SPI_HandleTypeDef *hspi, uint8_t rxRedPwr){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z rxRedPwr jenom příslušný bit
-	tmp = rxRedPwr&0x10;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[1] &= ~(0x10);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[1] |= tmp;
+	rxRedPwr &= (0x10 >> 4);				// Vezmu jen informaci 0/1
+	NRF905_TempConfig[1] &= (~0x10);		// b5 v registru vynuluju
+	NRF905_TempConfig[1] |= (rxRedPwr << 4);// b5 bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -726,7 +712,7 @@ void NRF905_Config_GetPaPwr(SPI_HandleTypeDef *hspi, uint8_t *paPwr){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = NRF905_TempConfig[1]&0x0C;
+    tmp = NRF905_TempConfig[1] & 0x0C;
     tmp >>= 2;
 
     *paPwr = tmp;
@@ -734,7 +720,7 @@ void NRF905_Config_GetPaPwr(SPI_HandleTypeDef *hspi, uint8_t *paPwr){
 
 /**
   * @brief
-  * @param
+  * @param rxRedPwr = hodnota 2b dlouha, tj. od 0b00 do 0b11
   * @param
   * @retval None
   */
@@ -745,14 +731,9 @@ void NRF905_Config_SetPaPwr(SPI_HandleTypeDef *hspi, uint8_t paPwr){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z paPwr jenom příslušné bity
-	tmp = paPwr&0x0C;
-
-	// vynuluje příslušné bity
-	NRF905_TempConfig[1] &= ~(0x0C);
-
-	// nastaví nové příslušné bity
-	NRF905_TempConfig[1] |= tmp;
+	paPwr &= (0x0C >> 2);					// Vezmu jen informaci 0/1
+	NRF905_TempConfig[1] &= (~0x0C);		// b2 a b3 v registru vynuluju
+	NRF905_TempConfig[1] |= (paPwr << 2); 	// b2 a b3 nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -772,15 +753,15 @@ void NRF905_Config_GetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t *hfreqPll){
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
 	// vytahne prislusny bit a zarovna ho vpravo
-    tmp = NRF905_TempConfig[1]&0x02;
+    tmp = NRF905_TempConfig[1] & 0x02;
     tmp >>= 1;
 
 	*hfreqPll = tmp;
 }
 
 /**
-  * @brief
-  * @param
+  * @brief b1
+  * @param rxRedPwr = hodnota 1b dlouha, tj. 0b1 nebo 0b1
   * @param
   * @retval None
   */
@@ -791,14 +772,9 @@ void NRF905_Config_SetHfreqPll(SPI_HandleTypeDef *hspi, uint8_t hfreqPll){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z hfeqPll jenom příslušný bit
-	tmp = hfreqPll&0x02;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[1] &= ~(0x02);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[1] |= tmp;
+	hfreqPll &= (0x02 >> 1);					// Vezmu jen informaci 0/1
+	NRF905_TempConfig[1] &= (~0x02);			// b1 v registru vynuluju
+	NRF905_TempConfig[1] |= (hfreqPll << 1); 	// b1 bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -818,7 +794,7 @@ void NRF905_Config_GetTxAfw(SPI_HandleTypeDef *hspi, uint8_t *txAfw){
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
 	// vytahne prislusne bity a zarovna je vpravo
-    tmp = (NRF905_TempConfig[2]&0x70);
+    tmp = (NRF905_TempConfig[2] & 0x70);
     tmp >>= 4;
 
     *txAfw = tmp;
@@ -826,7 +802,7 @@ void NRF905_Config_GetTxAfw(SPI_HandleTypeDef *hspi, uint8_t *txAfw){
 
 /**
   * @brief
-  * @param
+  * @param txAfw = hodnota 3b dlouha, tj. od 0b000 do 0b111
   * @param
   * @retval None
   */
@@ -837,14 +813,9 @@ void NRF905_Config_SetTxAfw(SPI_HandleTypeDef *hspi, uint8_t txAfw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z txAfw jenom příslušné bity
-	tmp = txAfw&0x70;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[2] &= ~(0x70);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[2] |= tmp;
+	txAfw &= (0x70 >> 4);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[2] &= (~0x70);		// b6:b4 v registru vynuluju
+	NRF905_TempConfig[2] |= (txAfw << 4); 	// b6:b4  bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -863,14 +834,14 @@ void NRF905_Config_GetRxAfw(SPI_HandleTypeDef *hspi, uint8_t *rxAfw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = (NRF905_TempConfig[2]&0x07);
+    tmp = (NRF905_TempConfig[2] & 0x07);
 
     *rxAfw = tmp;
 }
 
 /**
   * @brief
-  * @param
+  * @param rxAfw = hodnota 3b dlouha, tj. od 0b000 do 0b111
   * @param
   * @retval None
   */
@@ -881,14 +852,9 @@ void NRF905_Config_SetRxAfw(SPI_HandleTypeDef *hspi, uint8_t rxAfw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z rxRedPwr jenom příslušný bit
-	tmp = rxAfw&0x07;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[2] &= ~(0x07);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[2] |= tmp;
+	rxAfw &= (0x07 >> 0);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[2] &= (~0x07);		// b2:b0 v registru vynuluju
+	NRF905_TempConfig[2] |= (rxAfw << 0); 	// b2:b0  bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -908,14 +874,14 @@ void NRF905_Config_GetRxPw(SPI_HandleTypeDef *hspi, uint8_t *rxPw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = (NRF905_TempConfig[3]&0x3F);
+    tmp = (NRF905_TempConfig[3] & 0x3F);
 
 	*rxPw = tmp;
 }
 
 /**
   * @brief
-  * @param
+  * @param rxPw = hodnota 6b dlouha, tj. od 0b00000 do 0b111111
   * @param
   * @retval None
   */
@@ -926,14 +892,9 @@ void NRF905_Config_SetRxPw(SPI_HandleTypeDef *hspi, uint8_t rxPw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z rxRedPwr jenom příslušný bit
-	tmp = rxPw&0x3F;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[3] &= ~(0x3F);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[3] |= tmp;
+	rxPw &= (0x3F >> 0);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[3] &= (~0x3F);		// b5:b0 v registru vynuluju
+	NRF905_TempConfig[3] |= (rxPw << 0); 	// b5:b0  bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -953,14 +914,14 @@ void NRF905_Config_GetTxPw(SPI_HandleTypeDef *hspi, uint8_t *txPw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = (NRF905_TempConfig[4]&0x3F);
+    tmp = (NRF905_TempConfig[4] & 0x3F);
 
     *txPw = tmp;
 }
 
 /**
   * @brief
-  * @param
+  * @param txPw = hodnota 6b dlouha, tj. od 0b00000 do 0b111111
   * @param
   * @retval None
   */
@@ -971,14 +932,9 @@ void NRF905_Config_SetTxPw(SPI_HandleTypeDef *hspi, uint8_t txPw){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z txPw jenom příslušné bity
-	tmp = txPw&0x3F;
-
-	// vynuluje příslušné bity
-	NRF905_TempConfig[4] &= ~(0x3F);
-
-	// nastaví nové příslušné bity
-	NRF905_TempConfig[4] |= tmp;
+	txPw &= (0x3F >> 0);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[4] &= (~0x3F);		// b5:b0 v registru vynuluju
+	NRF905_TempConfig[4] |= (txPw << 0); 	// b5:b0  bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -1053,7 +1009,7 @@ void NRF905_Config_GetCrcMode(SPI_HandleTypeDef *hspi, uint8_t *crcMode){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = NRF905_TempConfig[9]&0x80;
+    tmp = NRF905_TempConfig[9] & 0x80;
     tmp >>= 7;
 
     *crcMode = tmp;
@@ -1061,7 +1017,7 @@ void NRF905_Config_GetCrcMode(SPI_HandleTypeDef *hspi, uint8_t *crcMode){
 
 /**
   * @brief
-  * @param
+  * @param crcMode = hodnota 1b dlouha, tj. 0b0 nebo 0b1
   * @param
   * @retval None
   */
@@ -1072,14 +1028,9 @@ void NRF905_Config_SetCrcMode(SPI_HandleTypeDef *hspi, uint8_t crcMode){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z crcMode jenom příslušný bit
-	tmp = crcMode&0x80;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[9] &= ~(0x90);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[9] |= tmp;
+	crcMode &= (0x80 >> 7);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[9] &= (~0x80);		// b7 v registru vynuluju
+	NRF905_TempConfig[9] |= (crcMode << 7); // b7  bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -1099,7 +1050,7 @@ void NRF905_Config_GetCrcEn(SPI_HandleTypeDef *hspi, uint8_t *crcEn){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = NRF905_TempConfig[9]&0x40;
+    tmp = NRF905_TempConfig[9] & 0x40;
     tmp >>= 6;
 
     *crcEn = tmp;
@@ -1107,7 +1058,7 @@ void NRF905_Config_GetCrcEn(SPI_HandleTypeDef *hspi, uint8_t *crcEn){
 
 /**
   * @brief
-  * @param
+  * @param crcEn = hodnota 1b dlouha, tj. 0b0 nebo 0b1
   * @param
   * @retval None
   */
@@ -1118,14 +1069,9 @@ void NRF905_Config_SetCrcEn(SPI_HandleTypeDef *hspi, uint8_t crcEn){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z rxRedPwr jenom příslušný bit
-	tmp = crcEn&0x40;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[9] &= ~(0x40);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[9] |= tmp;
+	crcEn &= (0x40 >> 6);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[9] &= (~0x40);		// b6 v registru vynuluju
+	NRF905_TempConfig[9] |= (crcEn << 6); 	// b6  bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -1145,7 +1091,7 @@ void NRF905_Config_GetXof(SPI_HandleTypeDef *hspi, uint8_t *xof){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = NRF905_TempConfig[9]&0x38;
+    tmp = NRF905_TempConfig[9] & 0x38;
     tmp >>= 3;
 
     *xof = tmp;
@@ -1153,7 +1099,7 @@ void NRF905_Config_GetXof(SPI_HandleTypeDef *hspi, uint8_t *xof){
 
 /**
   * @brief
-  * @param
+  * @param xof = hodnota 3b dlouha, tj. od 0b000 do 0b111
   * @param
   * @retval None
   */
@@ -1164,14 +1110,9 @@ void NRF905_Config_SetXof(SPI_HandleTypeDef *hspi, uint8_t xof){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z xof jenom příslušný bit
-	tmp = xof&0x38;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[9] &= ~(0x38);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[9] |= tmp;
+	xof &= (0x38 >> 3);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[9] &= (~0x38);		// b5:b3 v registru vynuluju
+	NRF905_TempConfig[9] |= (xof << 3); 	// b5:b3  bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -1191,7 +1132,7 @@ void NRF905_Config_GetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t *upClkEn){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = NRF905_TempConfig[9]&0x04;
+    tmp = NRF905_TempConfig[9] & 0x04;
     tmp >>= 2;
 
     *upClkEn = tmp;
@@ -1199,7 +1140,7 @@ void NRF905_Config_GetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t *upClkEn){
 
 /**
   * @brief
-  * @param
+  * @param upClkEn = hodnota 1b dlouha, tj. 0b0 nebo 0b1
   * @param
   * @retval None
   */
@@ -1210,14 +1151,9 @@ void NRF905_Config_SetUpClkEn(SPI_HandleTypeDef *hspi, uint8_t upClkEn){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z xof jenom příslušný bit
-	tmp = upClkEn&0x04;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[9] &= ~(0x04);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[9] |= tmp;
+	upClkEn &= (0x4 >> 2);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[9] &= (~0x04);		// b2 registru vynuluju
+	NRF905_TempConfig[9] |= (upClkEn << 2); // b2 bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);
@@ -1237,14 +1173,14 @@ void NRF905_Config_GetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t *upClkFreq){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-    tmp = NRF905_TempConfig[9]&0x03;
+    tmp = NRF905_TempConfig[9] & 0x03;
 
     *upClkFreq = tmp;
 }
 
 /**
   * @brief
-  * @param
+  * @param upClkFreq = hodnota 2b dlouha, tj. od 0b00 do 0b11
   * @param
   * @retval None
   */
@@ -1255,14 +1191,9 @@ void NRF905_Config_SetUpClkFreq(SPI_HandleTypeDef *hspi, uint8_t upClkFreq){
 	// precte konfiguraci fyzicky z chipu
 	NRF905_ReadConfiguration(hspi, NRF905_TempConfig);
 
-	// vytáhne z xof jenom příslušný bit
-	tmp = upClkFreq&0x03;
-
-	// vynuluje příslušný bit
-	NRF905_TempConfig[9] &= ~(0x03);
-
-	// nastaví nový příslušný bit
-	NRF905_TempConfig[9] |= tmp;
+	upClkFreq &= (0x3 >> 0);					// Vezmu jen informaci na spodnich trech bitech
+	NRF905_TempConfig[9] &= (~0x03);			// b1:b0 v registru vynuluju
+	NRF905_TempConfig[9] |= (upClkFreq << 0); 	// b1:b0  bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
 	NRF905_WriteConfiguration(hspi, NRF905_TempConfig);

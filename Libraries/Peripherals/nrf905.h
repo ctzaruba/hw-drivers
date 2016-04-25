@@ -79,8 +79,8 @@ void NRF905_ReadConfiguration(SPI_HandleTypeDef *hspi, uint8_t *configuration);
 void NRF905_WriteDefaultConfiguration(SPI_HandleTypeDef *hspi);
 
 // vytažení některých parametrů
-void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint8_t *chno);
-void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint8_t chno);
+void NRF905_Config_GetChNo(SPI_HandleTypeDef *hspi, uint16_t *chno);
+void NRF905_Config_SetChNo(SPI_HandleTypeDef *hspi, uint16_t chno);
 
 void NRF905_Config_GetFreqBand(SPI_HandleTypeDef *hspi, uint8_t *band);
 void NRF905_Config_SetFreqBand(SPI_HandleTypeDef *hspi, uint8_t band);
