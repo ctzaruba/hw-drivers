@@ -1,23 +1,51 @@
+/**
+  ******************************************************************************
+  * File Name          : nrf905_mbed.cpp
+  * Author             : Ing. Martin Borýsek
+  * Description        : This file handles nrf905 data flow
+  *
+  * How to use this library?
+  *
+  ******************************************************************************/
+
+/*
+TODO:
+*/
+
 #include "nrf905_mbed.h"
 #include "mbed.h"
 
-// konstruktor
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @param
+  * @param
+  * @param
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
 NRF905::NRF905(PinName mosi, PinName miso, PinName sck, PinName csn, PinName ce, PinName pwr, PinName txe, PinName am, PinName dr)
             :nrf_spi(mosi, miso, sck), nrf_csn(csn), nrf_ce(ce), nrf_pwr(pwr), nrf_txe(txe), nrf_am(am), nrf_dr(dr)
 {
-    // startovní konfigurace pinů
+
+
+	// startovní konfigurace pinů
     nrf_csn = 1;
     nrf_pwr = 1;// nRF905 power on
     nrf_ce  = 0;// Set nRF905 in standby mode
     nrf_txe = 0;// set radio in Rx mode
-    
+
     // todo: pohlídat si format, jestli je druhý parametr správně
     nrf_spi.format(8,0);
 
     wait_ms(3);
     // vždy po inicializaci se musí zapsat aspoň nějaká konfigurace,
     // protože po ztrátě napájení se konfigurace z čipu SMAŽE
-    write_default_configuration();
+    write_default_config();
     wait_ms(3);
     
     set_rx();
@@ -25,9 +53,15 @@ NRF905::NRF905(PinName mosi, PinName miso, PinName sck, PinName csn, PinName ce,
     // todo: tady byla ještě funkce rx_packet, aby procesor z čipu natvrdo vyčetl po startu data, pokud tam nějaké byly
     // todo: asi to tu není potřeba, ale kdo ví
 
+
 }  
 
-void NRF905::read_config(unsigned char *conf_buf)
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
+void NRF905::read_config(uint8_t *conf_buf)
 {
   NRF905_Cmd_TypeDef cmd	=	NRF905_RC;
 
@@ -41,8 +75,13 @@ void NRF905::read_config(unsigned char *conf_buf)
   
   nrf_csn=1;
 }      
- 
-void NRF905::write_config(unsigned char *conf_buf)
+
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
+void NRF905::write_config(uint8_t *conf_buf)
 {
   NRF905_Cmd_TypeDef cmd = NRF905_WC;
 
@@ -57,6 +96,11 @@ void NRF905::write_config(unsigned char *conf_buf)
   nrf_csn=1;
 } 
 
+/**
+  * @brief
+  * @param	None
+  * @retval None
+  */
 void NRF905::write_default_config(void)
 {
 
@@ -82,6 +126,11 @@ void NRF905::write_default_config(void)
   nrf_csn=1;
 } 
 
+/**
+  * @brief
+  * @param	None
+  * @retval None
+  */
 void NRF905::set_tx(void)
 {
   if(NRF905_status!=NRF905_TX)
@@ -94,7 +143,11 @@ void NRF905::set_tx(void)
   }
 }
 
-
+/**
+  * @brief
+  * @param	None
+  * @retval None
+  */
 void NRF905::set_rx(void)
 {
 	if(NRF905_status!=NRF905_RX)
@@ -107,14 +160,21 @@ void NRF905::set_rx(void)
   }
 }
 
-void NRF905::tx_packet(unsigned char *buff, uint32_t len)
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval
+  */
+uint8_t NRF905::tx_packet(uint8_t *buff, uint32_t len, uint32_t addr)
 {
 
   // defaultní adresa, kam se vysílá, není-li uvedeno v parametru přetěžované funkce jinak
-  uint8_t tx_address[4] = {0xE7, 0xE7, 0xE7, 0xE7};
+  //uint8_t tx_address[4] = {0xE7, 0xE7, 0xE7, 0xE7};
 
   NRF905_Cmd_TypeDef cmd;
-  int i;
+  uint8_t i;
   
   // pošle čipu příkaz o tom, že se bude odesílat packet
   cmd	=	NRF905_WTP;
@@ -143,9 +203,12 @@ void NRF905::tx_packet(unsigned char *buff, uint32_t len)
   nrf_csn=0;  
   nrf_spi.write(cmd);
   
-  for (i = 0; i < 4; i++){
-    nrf_spi.write(tx_address[i]);
-  }
+  // TODO: na toto si dát pozor
+  nrf_spi.write(addr);
+
+  /*for (i = 0; i < 4; i++){
+    nrf_spi.write((int)((uint8_t)&addr)[i]);
+  }*/
   
   nrf_csn = 1;
           
@@ -153,15 +216,24 @@ void NRF905::tx_packet(unsigned char *buff, uint32_t len)
   nrf_txe = 1;
   nrf_ce = 1;  
   wait_us(10);
-  nrf_ce = 0;      
+  nrf_ce = 0;
+
+  return 0;
             
 }
 
 // todo: dodělat přetíženou funkci s třetím parametrem s adresou
-
-void NRF905::rx_packet(unsigned char *buff, uint32_t len){
+/**
+  * @brief
+  * @param
+  * @param
+  * @param
+  * @retval None
+  */
+uint8_t NRF905::rx_packet(uint8_t *buff, uint32_t *len){
   NRF905_Cmd_TypeDef cmd;
-  int i;
+  uint8_t i = 0;
+  uint32_t msglen = 0;
     
   nrf_ce = 0; 
   nrf_csn = 0;
@@ -184,67 +256,54 @@ void NRF905::rx_packet(unsigned char *buff, uint32_t len){
     nrf_csn = 1;
     nrf_ce = 1;    
     
+    return 0;
+
 } 
 
-
-void config_GetChNo(uint16_t *chno)
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetChNo(uint16_t *chno)
 {
 	uint8_t tmpconf[10];
 	uint8_t tmp = 0;
 
 	// precte celou konfiguraci fyzicky z chipu
-	NRF905_ReadConfiguration(tmpconf);
+	read_config(tmpconf);
 
   tmp |= tmpconf[0] + ((tmpconf[1] & 0x01) << 8);	// 8b + 1b z chan num
 
   *chno = tmp;
 }
 
-void config_SetChNo(uint16_t chno)
+/**
+  * @brief
+  * @param chno = hodnota 9b dlouha, zadny offset (cislo napr 0b10001100)
+  * @retval None
+  */
+void NRF905::config_SetChNo(uint16_t chno)
 {
   uint8_t tmpconf[10];
 
 	// precte konfiguraci fyzicky z chipu
-	NRF905_ReadConfiguration(tmpconf);
+  read_config(tmpconf);
 
 	tmpconf[0] = chno & 0xFF;		// Pouze spodnich 8b
 	tmpconf[1] &= 0xFE;			// 9. bit vynuluju
 	tmpconf[1] |= (chno >> 8) & 0x01; // 9. bit nastavim podle parametru
 
 	// zapise konfiguraci fyzicky do chipu
-	NRF905_WriteConfiguration(tmpconf);
+	write_config(tmpconf);
 }
 
-void config_GetFreqBand(uint8_t *band)
-{
-	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
-
-	// precte konfiguraci fyzicky z cipu
-	NRF905_ReadConfiguration(tmpconf);
-
-  tmp = tmpconf[1] & (0b10 >> 1);
-
-  *band = tmp;
-}
-
-void config_SetFreqBand(uint8_t band)
-{
-	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
-
-	// precte konfiguraci fyzicky z cipu
-	NRF905_ReadConfiguration(tmpconf);
-
-	band &= (0b10 >> 1);					// Vezmu jen informaci 0/1
-	tmpconf[1] &= (~0b10);		// b1 v registru vynuluju
-	tmpconf[1] |= (band << 1); 	// b1 bit nastavim podle parametru
-
-  // zapise konfiguraci fyzicky do chipu
-  NRF905_WriteConfiguration(tmpconf);
-}
-
-void config_GetAutoRetran(uint8_t *autoRetran)
+/**
+  * @brief bit b5
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetAutoRetran(uint8_t *autoRetran)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -257,10 +316,14 @@ void config_GetAutoRetran(uint8_t *autoRetran)
   *autoRetran = tmp;
 }
 
-void config_SetAutoRetran(uint8_t autoRetran)
+/**
+  * @brief bit b5
+  * @param autoRetran = hodnota 0b1/0b0
+  * @retval None
+  */
+void NRF905::config_SetAutoRetran(uint8_t autoRetran)
 {
   uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -274,7 +337,12 @@ void config_SetAutoRetran(uint8_t autoRetran)
 	write_config(tmpconf);
 }
 
-void config_GetRxRedPwr(uint8_t *rxRedPwr)
+/**
+  * @brief
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetRxRedPwr(uint8_t *rxRedPwr)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -288,10 +356,15 @@ void config_GetRxRedPwr(uint8_t *rxRedPwr)
 	*rxRedPwr = tmp;
 }
 
-void config_SetRxRedPwr(uint8_t rxRedPwr)
+/**
+  * @brief b4
+  * @param rxRedPwr = hodnota 0b1/0b0
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetRxRedPwr(uint8_t rxRedPwr)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -304,7 +377,13 @@ void config_SetRxRedPwr(uint8_t rxRedPwr)
 	write_config(tmpconf);
 }
 
-void config_GetPaPwr(uint8_t *paPwr)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetPaPwr(uint8_t *paPwr)
 {
 uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -318,10 +397,15 @@ uint8_t tmpconf[10];
   *paPwr = tmp;
 }
 
-void config_SetPaPwr(uint8_t paPwr)
+/**
+  * @brief
+  * @param rxRedPwr = hodnota 2b dlouha, tj. od 0b00 do 0b11
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetPaPwr(uint8_t paPwr)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -334,7 +418,13 @@ void config_SetPaPwr(uint8_t paPwr)
 	write_config(tmpconf);
 }
 
-void config_GetHfreqPll(uint8_t *hfreqPll)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetHfreqPll(uint8_t *hfreqPll)
 {
   uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -349,10 +439,15 @@ void config_GetHfreqPll(uint8_t *hfreqPll)
 	*hfreqPll = tmp;
 }
 
-void config_SetHfreqPll(uint8_t hfreqPll)
+/**
+  * @brief b1
+  * @param rxRedPwr = hodnota 1b dlouha, tj. 0b1 nebo 0b1
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetHfreqPll(uint8_t hfreqPll)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -365,7 +460,13 @@ void config_SetHfreqPll(uint8_t hfreqPll)
 	write_config(tmpconf);
 }
 
-void config_GetTxAfw(uint8_t *txAfw)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetTxAfw(uint8_t *txAfw)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -380,10 +481,15 @@ void config_GetTxAfw(uint8_t *txAfw)
   *txAfw = tmp;
 }
 
-void config_SetTxAfw(uint8_t txAfw)
+/**
+  * @brief
+  * @param txAfw = hodnota 3b dlouha, tj. od 0b000 do 0b111
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetTxAfw(uint8_t txAfw)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -396,7 +502,13 @@ void config_SetTxAfw(uint8_t txAfw)
 	write_config(tmpconf);
 }
 
-void config_GetRxAfw(uint8_t *rxAfw)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetRxAfw(uint8_t *rxAfw)
 {
   uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -409,10 +521,15 @@ void config_GetRxAfw(uint8_t *rxAfw)
   *rxAfw = tmp;
 }
 
-void config_SetRxAfw(uint8_t rxAfw)
+/**
+  * @brief
+  * @param rxAfw = hodnota 3b dlouha, tj. od 0b000 do 0b111
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetRxAfw(uint8_t rxAfw)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -425,7 +542,13 @@ void config_SetRxAfw(uint8_t rxAfw)
 	write_config(tmpconf);
 }
 
-void config_GetRxPw(uint8_t *rxPw)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetRxPw(uint8_t *rxPw)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -438,10 +561,15 @@ void config_GetRxPw(uint8_t *rxPw)
 	*rxPw = tmp;
 }
 
-void config_SetRxPw(uint8_t rxPw)
+/**
+  * @brief
+  * @param rxPw = hodnota 6b dlouha, tj. od 0b00000 do 0b111111
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetRxPw(uint8_t rxPw)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -454,7 +582,13 @@ void config_SetRxPw(uint8_t rxPw)
 	write_config(tmpconf);
 }
 
-void config_GetTxPw(uint8_t *txPw)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetTxPw(uint8_t *txPw)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -467,10 +601,15 @@ void config_GetTxPw(uint8_t *txPw)
   *txPw = tmp;
 }
 
-void config_SetTxPw(uint8_t txPw)
+/**
+  * @brief
+  * @param txPw = hodnota 6b dlouha, tj. od 0b00000 do 0b111111
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetTxPw(uint8_t txPw)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -483,7 +622,13 @@ void config_SetTxPw(uint8_t txPw)
 	write_config(tmpconf);
 }
 
-void config_GetRxAddress(uint32_t *rxAddress)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetRxAddress(uint32_t *rxAddress)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -502,7 +647,13 @@ void config_GetRxAddress(uint32_t *rxAddress)
   *rxAddress = tmp;
 }
 
-void config_SetRxAddress(uint32_t rxAddress)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetRxAddress(uint32_t rxAddress)
 {
   uint8_t tmpconf[10];
 	uint8_t tmp = 0;
@@ -528,7 +679,13 @@ void config_SetRxAddress(uint32_t rxAddress)
 	write_config(tmpconf);
 }
 
-void config_GetCrcMode(uint8_t *crcMode)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetCrcMode(uint8_t *crcMode)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -542,10 +699,15 @@ void config_GetCrcMode(uint8_t *crcMode)
   *crcMode = tmp;
 }
 
-void config_SetCrcMode(uint8_t crcMode)
+/**
+  * @brief
+  * @param crcMode = hodnota 1b dlouha, tj. 0b0 nebo 0b1
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetCrcMode(uint8_t crcMode)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -558,7 +720,13 @@ void config_SetCrcMode(uint8_t crcMode)
 	write_config(tmpconf);
 }
 
-void config_GetCrcEn(uint8_t *crcEn)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetCrcEn(uint8_t *crcEn)
 {
   uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -572,10 +740,15 @@ void config_GetCrcEn(uint8_t *crcEn)
   *crcEn = tmp;
 }
 
-void config_SetCrcEn(uint8_t crcEn)
+/**
+  * @brief
+  * @param crcEn = hodnota 1b dlouha, tj. 0b0 nebo 0b1
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetCrcEn(uint8_t crcEn)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -588,7 +761,13 @@ void config_SetCrcEn(uint8_t crcEn)
 	write_config(tmpconf);
 }
 
-void config_GetXof(uint8_t *xof)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetXof(uint8_t *xof)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -602,10 +781,15 @@ void config_GetXof(uint8_t *xof)
   *xof = tmp;
 }
 
-void config_SetXof(uint8_t xof)
+/**
+  * @brief
+  * @param xof = hodnota 3b dlouha, tj. od 0b000 do 0b111
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetXof(uint8_t xof)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -618,7 +802,13 @@ void config_SetXof(uint8_t xof)
 	write_config(tmpconf);
 }
 
-void config_GetUpClkEn(uint8_t *upClkEn)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetUpClkEn(uint8_t *upClkEn)
 {
   uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -632,10 +822,15 @@ void config_GetUpClkEn(uint8_t *upClkEn)
   *upClkEn = tmp;
 }
 
-void config_SetUpClkEn(uint8_t upClkEn)
+/**
+  * @brief
+  * @param upClkEn = hodnota 1b dlouha, tj. 0b0 nebo 0b1
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetUpClkEn(uint8_t upClkEn)
 {
   uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);
@@ -648,7 +843,13 @@ void config_SetUpClkEn(uint8_t upClkEn)
 	write_config(tmpconf);
 }
 
-void config_GetUpClkFreq(uint8_t *upClkFreq)
+/**
+  * @brief
+  * @param
+  * @param
+  * @retval None
+  */
+void NRF905::config_GetUpClkFreq(uint8_t *upClkFreq)
 {
 	uint8_t tmpconf[10];
 	uint32_t tmp = 0;
@@ -661,10 +862,15 @@ void config_GetUpClkFreq(uint8_t *upClkFreq)
   *upClkFreq = tmp;
 }
 
-void config_SetUpClkFreq(uint8_t upClkFreq)
+/**
+  * @brief
+  * @param upClkFreq = hodnota 2b dlouha, tj. od 0b00 do 0b11
+  * @param
+  * @retval None
+  */
+void NRF905::config_SetUpClkFreq(uint8_t upClkFreq)
 {
 	uint8_t tmpconf[10];
-	uint8_t tmp = 0;
 
 	// precte konfiguraci fyzicky z chipu
 	read_config(tmpconf);

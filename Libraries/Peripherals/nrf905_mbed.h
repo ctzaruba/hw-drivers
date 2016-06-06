@@ -29,8 +29,8 @@ public:
   NRF905(PinName mosi, PinName miso, PinName sck, PinName csn, PinName ce, PinName pwr, PinName txe, PinName am, PinName dr);
     
   // všeobecná konfigurace čipu
-  void read_config(unsigned char *conf_buf);
-  void write_config(unsigned char *conf_buf);
+  void read_config(uint8_t *conf_buf);
+  void write_config(uint8_t *conf_buf);
   void write_default_config(void);
   
   // přepnutí do režimu TX nebo RX
@@ -44,17 +44,14 @@ public:
   void reset(uint8_t delay);  
 
   // odeslání/přečtení packetu
-  int tx_packet(uint8_t *buff, uint32_t len);
+  //uint8_t tx_packet(uint8_t *buff, uint32_t len);
   // přetížená funkce, kdy je možné volitelně předat parametr, na jakou adresu se mají data poslat
-  int tx_packet(uint8_t *buff, uint32_t len, uint32_t addr);
-  int rx_packet(uint8_t *buff, uint32_t *len);
+  uint8_t tx_packet(uint8_t *buff, uint32_t len, uint32_t addr = 0xE7E7E7E7);
+  uint8_t rx_packet(uint8_t *buff, uint32_t *len);
     
   // vytažení některých parametrů
   void config_GetChNo(uint16_t *chno);
   void config_SetChNo(uint16_t chno);
-
-  void config_GetFreqBand(uint8_t *band);
-  void config_SetFreqBand(uint8_t band);
 
   void config_GetAutoRetran(uint8_t *autoRetran);
   void config_SetAutoRetran(uint8_t autoRetran);
@@ -107,6 +104,12 @@ private:
     DigitalOut nrf_txe;
     DigitalIn nrf_am;
     DigitalIn nrf_dr;
+    
+    uint32_t address = 0x00000000;
+
+    NRF905_StatusTypeDef  NRF905_status = NRF905_SLEEP;
+    
+
 };
 
 extern NRF905 nrf905;
