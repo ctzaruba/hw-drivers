@@ -21,31 +21,33 @@ typedef enum
 	NRF905_RRP		= 0x24
 } NRF905_Cmd_TypeDef;
 
+struct NRF905_packet {
+  uint8_t data[32];
+  uint32_t len;
+};
+
 class NRF905
 {
 public:
 
   // konstruktor
-  NRF905(PinName mosi, PinName miso, PinName sck, PinName csn, PinName ce, PinName pwr, PinName txe, PinName am, PinName dr);
+  NRF905(PinName mosi, PinName miso, PinName sck, PinName csn, PinName ce, PinName pwr, PinName txe, PinName dr, PinName am = NC, PinName cd = NC);
     
   // všeobecná konfigurace čipu
   void read_config(uint8_t *conf_buf);
   void write_config(uint8_t *conf_buf);
   void write_default_config(void);
-  
-  // přepnutí do režimu TX nebo RX
-  // todo: zvážit, jestli nebude čip defaultně vždycky v Rx a tohle nebudou privátní funkce
-  void set_tx(void);
-  void set_rx(void);
-  
+
   // zapne/vypne/resetuje čip
   void start();
   void stop();
   void reset(uint8_t delay);  
 
+  // přepnutí do režimu TX nebo RX
+  void set_tx(void);
+  void set_rx(void);
+
   // odeslání/přečtení packetu
-  //uint8_t tx_packet(uint8_t *buff, uint32_t len);
-  // přetížená funkce, kdy je možné volitelně předat parametr, na jakou adresu se mají data poslat
   uint8_t tx_packet(uint8_t *buff, uint32_t len, uint32_t addr = 0xE7E7E7E7);
   uint8_t rx_packet(uint8_t *buff, uint32_t *len);
     
@@ -93,7 +95,19 @@ public:
   void config_SetUpClkEn(uint8_t upClkEn);
 
   void config_GetUpClkFreq(uint8_t *upClkFreq);
-  void config_SetUpClkFreq(uint8_t upClkFreq); 
+  void config_SetUpClkFreq(uint8_t upClkFreq);
+
+  void attach_DR_interrupt(void (*function)(NRF905_packet));
+  template<typename T>
+  void attach_DR_interrupt(T *object, void (T::*member)(NRF905_packet));
+
+  void attach_AM_interrupt(void (*function)(void));
+  template<typename T>
+  void attach_AM_interrupt(T *object, void (T::*member)(void));
+
+  void attach_CD_interrupt(void (*function)(void));
+  template<typename T>
+  void attach_CD_interrupt(T *object, void (T::*member)(void));
 
 private:  
 
@@ -102,13 +116,25 @@ private:
     DigitalOut nrf_ce;
     DigitalOut nrf_pwr;
     DigitalOut nrf_txe;
-    DigitalIn nrf_am;
-    DigitalIn nrf_dr;
+    InterruptIn nrf_dr;
+    InterruptIn nrf_am;
+    InterruptIn nrf_cd;
     
     uint32_t address = 0x00000000;
 
+    // přepisuje se v DR interruptu, pokud je vysílač v režimu TX a všechna data jsou v pořádku odeslána
+    volatile uint8_t NRF905_sent = 0;
+
     NRF905_StatusTypeDef  NRF905_status = NRF905_SLEEP;
-    
+
+    FunctionPointerArg1<void, NRF905_packet> data_ready_function_pointer;
+    FunctionPointerArg1<void, void> address_match_function_pointer;
+    FunctionPointerArg1<void, void> carrier_detect_function_pointer;
+
+    void dr_interrupt(void);
+    void am_interrupt(void);
+    void cd_interrupt(void);
+
 
 };
 
